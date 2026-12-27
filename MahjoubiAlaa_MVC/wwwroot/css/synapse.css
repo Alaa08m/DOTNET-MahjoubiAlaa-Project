@@ -1,0 +1,96 @@
+:root {
+    --syn-nuit: #182748;
+    --syn-indigo: #414eac;
+    --syn-turquoise: #65c9d5;
+    --syn-lavande: #dde4ff;
+    --syn-brume: #f3f5fc;
+    --bs-primary: var(--syn-indigo);
+    --bs-primary-rgb: 65, 78, 172;
+    --bs-link-color-rgb: 65, 78, 172;
+    --bs-link-hover-color-rgb: 24, 39, 72;
+}
+
+body { color: var(--syn-nuit); }
+.hz-content a:not([class]) { color: var(--syn-indigo); }
+
+/* La même signature est déclinée pour le menu, la connexion et les documents. */
+.synapse {
+    display: inline-flex;
+    align-items: center;
+    gap: .38em;
+    vertical-align: middle;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--syn-nuit);
+    white-space: nowrap;
+    break-inside: avoid;
+}
+.synapse-icone {
+    display: block;
+    width: 1.75em;
+    height: auto;
+    flex: none;
+}
+.synapse-texte { display: inline-flex; flex-direction: column; gap: .31em; }
+.synapse-nom {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-weight: 750;
+    letter-spacing: -.048em;
+}
+.synapse-sous-titre {
+    font-size: .33em;
+    font-weight: 650;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: .115em;
+    color: var(--syn-indigo);
+}
+
+.btn-primary, .btn-outline-primary {
+    --bs-btn-hover-color: white;
+    --bs-btn-hover-bg: #344192;
+    --bs-btn-hover-border-color: #344192;
+    --bs-btn-active-color: white;
+    --bs-btn-active-bg: var(--syn-nuit);
+    --bs-btn-active-border-color: var(--syn-nuit);
+    --bs-btn-focus-shadow-rgb: 65, 78, 172;
+    --bs-btn-border-color: var(--syn-indigo);
+}
+.btn-primary {
+    --bs-btn-bg: var(--syn-indigo);
+    --bs-btn-disabled-bg: var(--syn-indigo);
+    --bs-btn-disabled-border-color: var(--syn-indigo);
+}
+.btn-outline-primary { --bs-btn-color: var(--syn-indigo); }
+.form-check-input:checked { background-color: var(--syn-indigo); border-color: var(--syn-indigo); }
+.form-control:focus, .form-select:focus {
+    border-color: var(--syn-indigo);
+    box-shadow: 0 0 0 .2rem #414eac24;
+}
+
+/* Connexion */
+.synapse-acces .synapse-formulaire { max-width: 485px; }
+.synapse-acces .card {
+    color: var(--syn-nuit);
+    border: 1px solid #18274816;
+    border-radius: 1.4rem;
+    box-shadow: 0 15px 55px #18274813;
+}
+.synapse-accueil { text-align: center; margin-bottom: 1.9rem; }
+.synapse-accueil .synapse { flex-direction: column; font-size: clamp(2rem, 6vw, 2.6rem); gap: .24em; }
+.synapse-accueil .synapse-icone { width: 2.1em; }
+.synapse-accueil .synapse-sous-titre { font-size: .28em; letter-spacing: .18em; }
+.synapse-acces .form-label { font-weight: 500; }
+.synapse-acces .form-control, .synapse-acces button { padding: .7rem .9rem; border-radius: .6rem; }
+.synapse-acces button { font-weight: 600; }
+
+/* En-têtes des factures et ordonnances */
+.facture-entete .synapse, .ordonnance > .synapse {
+    font-size: 1.55rem;
+    margin-bottom: 1.2rem;
+    break-after: avoid;
+}
+@media print {
+    .synapse { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .facture-entete .synapse, .ordonnance > .synapse { font-size: 17pt; margin-bottom: 4mm; }
+}

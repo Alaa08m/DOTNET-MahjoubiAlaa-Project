@@ -1,29 +1,21 @@
 ﻿@model MahjoubiAlaa_MVC.ViewModels.ConsultationFormViewModel
 @{
+    Layout = "_LayoutFiche";
+    ViewData["ContexteFiche"] = $"{ViewBag.Patient} · {ViewBag.DateRdv:dd/MM/yyyy HH:mm} · {ViewBag.TypeSeance}";
     ViewData["Title"] = "Modifier la séance";
 }
+<form asp-action="Edit" method="post" class="hf-form">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="ConsultationId" />
+    <input type="hidden" asp-for="RendezVousId" />
 
-<h1 class="h3 mb-2">Modifier la séance</h1>
-<p class="text-muted">
-    Patient : <strong>@ViewBag.Patient</strong> |
-    Rendez-vous : @(((DateTime)ViewBag.DateRdv).ToString("dd/MM/yyyy HH:mm")) |
-    @ViewBag.TypeSeance
-</p>
+    <partial name="_ConsultationFields" model="Model" />
 
-<div class="row">
-    <div class="col-md-8">
-        <form asp-action="Edit" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="ConsultationId" />
-            <input type="hidden" asp-for="RendezVousId" />
-
-            <partial name="_ConsultationFields" model="Model" />
-
-            <button type="submit" class="btn btn-primary">Enregistrer</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
-        </form>
+    <div class="hf-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
     </div>
-</div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

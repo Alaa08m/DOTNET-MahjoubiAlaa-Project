@@ -1,102 +1,85 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MahjoubiAlaa_MVC</title>
+    <title>@ViewData["Title"] · Synapse</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/synapse.svg" asp-append-version="true" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/synapse.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/horizon.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/MahjoubiAlaa_MVC.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    @if (User.IsInRole("Administrateur"))
+    {
+        <link rel="stylesheet" href="~/css/administration.css" asp-append-version="true" />
+    }
+    @if (User.IsInRole("Psychiatre"))
+    {
+        <link rel="stylesheet" href="~/css/psychiatre.css" asp-append-version="true" />
+    }
+    @if (ViewData["PlanningSynapse"] is true)
+    {
+        <link rel="stylesheet" href="~/css/planning.css" asp-append-version="true" />
+    }
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <link rel="stylesheet" href="~/css/listes-horizon.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/details-horizon.css" asp-append-version="true" />
+    }
+    <link rel="stylesheet" href="~/css/retours-horizon.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-xl navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MahjoubiAlaa_MVC</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse justify-content-between">
-                    <ul class="navbar-nav flex-grow-1 flex-wrap">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        @if (User.IsInRole("Administrateur"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Utilisateurs" asp-action="Index">Utilisateurs</a>
-                            </li>
-                        }
-                        @if (User.IsInRole("Administrateur") || User.IsInRole("Psychiatre"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Specialites" asp-action="Index">Spécialités</a>
-                            </li>
-                        }
-                        @if (User.IsInRole("Administrateur") || User.IsInRole("Psychiatre") || User.IsInRole("Secretaire"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Psychiatres" asp-action="Index">Psychiatres</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Patients" asp-action="Index">Patients</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="RendezVous" asp-action="Index">Rendez-vous</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Factures" asp-action="Index">Factures</a>
-                            </li>
-                        }
-                        @if (User.IsInRole("Administrateur") || User.IsInRole("Psychiatre"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Diagnostics" asp-action="Index">Diagnostics</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Echelles" asp-action="Index">Échelles</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Medicaments" asp-action="Index">Médicaments</a>
-                            </li>
-                        }
-                        @if (User.IsInRole("Psychiatre") || User.IsInRole("Secretaire"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Ordonnances" asp-action="Index">Ordonnances</a>
-                            </li>
-                        }
-                        @if (User.IsInRole("Psychiatre"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Consultations" asp-action="Index">Séances</a>
-                            </li>
-                        }
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+@{
+    var connecte = User.Identity?.IsAuthenticated == true;
+    var controleur = ViewContext.RouteData.Values["controller"]?.ToString();
+    bool accueil = controleur == "Dashboard";
+    bool connexion = ViewData["ConnexionSynapse"] is true && !connecte;
+    var reprise = connecte && Context.Request.Method != "GET" ? Url.Action("Index", "Dashboard") : null;
+}
+<body data-reprise="@reprise" class="horizon @(connecte ? "hz-session" : "hz-public") @(connexion ? "page-connexion" : "")">
+    <a href="#contenu" class="visually-hidden-focusable hz-skip">Aller au contenu</a>
+    @if (connecte)
+    {
+        <header class="hz-mobile d-lg-none d-print-none">
+            <a asp-controller="Dashboard" asp-action="Index" aria-label="Synapse, accueil">
+                <partial name="_MarqueSynapse" />
+            </a>
+            <button class="hz-bouton" type="button" data-bs-toggle="offcanvas" data-bs-target="#navigation"
+                    aria-controls="navigation" aria-label="Ouvrir le menu">
+                <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#menu" /></svg>
+            </button>
+        </header>
+        <aside class="offcanvas-lg offcanvas-start hz-aside d-print-none" id="navigation"
+               tabindex="-1" aria-label="Navigation du cabinet">
+            <partial name="_NavigationHorizon" />
+        </aside>
+    }
+    else if (!connexion)
+    {
+        <header class="hz-mobile d-print-none">
+            <partial name="_MarqueSynapse" />
+            <a asp-controller="Account" asp-action="Login" class="btn btn-light">Connexion</a>
+        </header>
+    }
+    <div class="hz-page">
+        <main id="contenu" tabindex="-1" class="@(accueil ? "hz-home" : connexion ? "hz-signin" : "hz-content")">
             @RenderBody()
         </main>
+        <footer class="hz-footer d-print-none">
+            <span>© @DateTime.Today.Year Synapse</span>
+            <a asp-controller="Home" asp-action="Privacy">Confidentialité</a>
+        </footer>
     </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - MahjoubiAlaa_MVC - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (connecte)
+    {
+        <partial name="_DialoguesHorizon" />
+        <script src="~/js/details-horizon.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

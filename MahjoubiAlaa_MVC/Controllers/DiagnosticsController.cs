@@ -1,15 +1,17 @@
 using MahjoubiAlaa_MVC.Data;
 using MahjoubiAlaa_MVC.Entity;
+using MahjoubiAlaa_MVC.Services;
 using MahjoubiAlaa_MVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace MahjoubiAlaa_MVC.Controllers;
 
 [Authorize(Roles = "Administrateur,Psychiatre")]
-public class DiagnosticsController(ApplicationDbContext db, UserManager<ApplicationUser> users) : Controller
+public class DiagnosticsController(ApplicationDbContext db, UserManager<ApplicationUser> users, AuditService audit) : Controller
 {
     private const string Admin = "Administrateur";
     private const string Psy = "Psychiatre";
@@ -17,7 +19,24 @@ public class DiagnosticsController(ApplicationDbContext db, UserManager<Applicat
     private Task<List<Diagnostic>> CatalogueAsync() =>
         db.Diagnostics.AsNoTracking().OrderBy(d => d.Code).ThenBy(d => d.DiagnosticId).ToListAsync();
 
-    public async Task<IActionResult> Index() => View(await CatalogueAsync());
+    public async Task<IActionResult> Index(string? recherche, string? filtre, int numero = 1)
+    {
+        var query = db.Diagnostics.AsNoTracking();
+        var categories = await query.Where(d => d.Categorie != null && d.Categorie != "")
+            .Select(d => d.Categorie!).Distinct().OrderBy(n => n).ToListAsync();
+        if (!string.IsNullOrWhiteSpace(filtre))
+            query = query.Where(d => d.Categorie == filtre);
+
+        recherche = recherche?.Trim();
+        foreach (var mot in ListesHorizon.Mots(recherche))
+            query = query.Where(d => EF.Functions.Collate(d.Code + " " + d.Libelle + " "
+                + (d.Categorie ?? ""), ListesHorizon.Collation).Contains(mot));
+
+        var barre = new RechercheHorizon(recherche, "Libellé, code ou catégorie", filtre,
+            "Toutes les catégories", categories.Select(n => new SelectListItem(n, n)));
+        return View(await query.OrderBy(d => d.Code).ThenBy(d => d.DiagnosticId)
+            .PaginerAsync(numero, 12, barre));
+    }
 
     [Authorize(Roles = Admin)]
     public async Task<IActionResult> Edit(int id = 0)
@@ -112,6 +131,7 @@ public class DiagnosticsController(ApplicationDbContext db, UserManager<Applicat
                 DiagnosticId = item.DiagnosticId, Retenu = lien != null, Remarque = lien?.Remarque
             });
         }
+        await audit.LireSeanceAsync(id, "Diagnostics");
         return View(model);
     }
 
@@ -149,6 +169,8 @@ public class DiagnosticsController(ApplicationDbContext db, UserManager<Applicat
         }
         try
         {
+            if (db.ChangeTracker.HasChanges())
+                await audit.AjouterPourSeanceAsync(id, "Modification", "Diagnostics");
             await db.SaveChangesAsync();
         }
         catch (DbUpdateException)

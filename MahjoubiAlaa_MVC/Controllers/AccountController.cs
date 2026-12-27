@@ -1,6 +1,7 @@
 ﻿using MahjoubiAlaa_MVC.Entity;
 using MahjoubiAlaa_MVC.ViewModels;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MahjoubiAlaa_MVC.Controllers;
@@ -17,28 +18,29 @@ public class AccountController : Controller
         _userManager = userManager;
     }
 
-    [HttpGet]
+    [AllowAnonymous, HttpGet]
     public IActionResult Login(string? returnUrl = null)
     {
-        ViewData["ReturnUrl"] = returnUrl;
+        ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
         return View();
     }
 
-    [HttpPost]
+    [AllowAnonymous, HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
     {
-        ViewData["ReturnUrl"] = returnUrl;
+        ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
 
         if (!ModelState.IsValid)
             return View(model);
 
-        var user = await _userManager.FindByEmailAsync(model.Email);
+        var user = await _userManager.FindByEmailAsync(model.Email.Trim());
 
-        // Message volontairement identique pour ne pas révéler si l'email existe
+        // Même réponse pour un compte absent, désactivé, verrouillé ou un mot de passe erroné.
+        const string echec = "Connexion impossible. Vérifiez vos identifiants. Après cinq échecs, attendez cinq minutes.";
         if (user == null || !user.Actif)
         {
-            ModelState.AddModelError(string.Empty, "Email ou mot de passe incorrect.");
+            ModelState.AddModelError(string.Empty, echec);
             return View(model);
         }
 
@@ -50,17 +52,10 @@ public class AccountController : Controller
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return LocalRedirect(returnUrl);
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Dashboard");
         }
 
-        if (result.IsLockedOut)
-        {
-            ModelState.AddModelError(string.Empty,
-                "Compte verrouillé après plusieurs échecs. Réessayez dans quelques minutes.");
-            return View(model);
-        }
-
-        ModelState.AddModelError(string.Empty, "Email ou mot de passe incorrect.");
+        ModelState.AddModelError(string.Empty, echec);
         return View(model);
     }
 
@@ -72,8 +67,10 @@ public class AccountController : Controller
         return RedirectToAction(nameof(Login));
     }
 
+    [HttpGet]
     public IActionResult AccesRefuse()
     {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
         return View();
     }
 }

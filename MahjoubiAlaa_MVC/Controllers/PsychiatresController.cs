@@ -34,13 +34,24 @@ public class PsychiatresController : Controller
     }
 
     // Liste
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? recherche, int? filtre, int numero = 1)
     {
-        var psychiatres = await _context.Psychiatres
-            .Include(p => p.Specialite)
-            .OrderBy(p => p.Nom).ThenBy(p => p.Prenom)
-            .ToListAsync();
-        return View(psychiatres);
+        var query = _context.Psychiatres.AsNoTracking();
+        var specialites = await query.Select(p => new { p.SpecialiteId, p.Specialite.Nom })
+            .Distinct().OrderBy(s => s.Nom).ThenBy(s => s.SpecialiteId).ToListAsync();
+        if (filtre.HasValue) query = query.Where(p => p.SpecialiteId == filtre.Value);
+
+        recherche = recherche?.Trim();
+        foreach (var mot in ListesHorizon.Mots(recherche))
+            query = query.Where(p => EF.Functions.Collate("Dr " + p.Prenom + " " + p.Nom + " "
+                + p.Specialite.Nom + " " + (p.Telephone ?? ""), ListesHorizon.Collation).Contains(mot));
+
+        var choix = specialites.Select(s => new SelectListItem(s.Nom, s.SpecialiteId.ToString()));
+        var barre = new RechercheHorizon(recherche, "Nom, spécialité ou téléphone",
+            filtre?.ToString(), "Toutes les spécialités", choix);
+        return View(await query.Include(p => p.Specialite)
+            .OrderBy(p => p.Nom).ThenBy(p => p.Prenom).ThenBy(p => p.PsychiatreId)
+            .PaginerAsync(numero, 9, barre));
     }
 
     // Création
@@ -56,6 +67,7 @@ public class PsychiatresController : Controller
     [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> Create(PsychiatreCreateViewModel model)
     {
+        await ValiderFicheAsync(model.SpecialiteId, model.TarifSeance);
         if (!ModelState.IsValid)
         {
             await ChargerSpecialitesAsync(model.SpecialiteId);
@@ -69,7 +81,7 @@ public class PsychiatresController : Controller
             MotDePasse = model.MotDePasse, Confirmation = model.ConfirmerMotDePasse,
             Nom = model.Nom, Prenom = model.Prenom, Telephone = model.Telephone,
             SpecialiteId = model.SpecialiteId, Horaires = model.Horaires,
-            Tarif = model.TarifSeance.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            Tarif = model.TarifSeance
         };
         try
         {
@@ -91,6 +103,17 @@ public class PsychiatresController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    private async Task<decimal> ValiderFicheAsync(int? specialiteId, string? tarif)
+    {
+        if (specialiteId.HasValue && !await _context.Specialites.AnyAsync(s => s.SpecialiteId == specialiteId))
+            ModelState.AddModelError("SpecialiteId", "Choisissez une spécialité disponible.");
+
+        if (string.IsNullOrWhiteSpace(tarif)) return 0m; // Champ obligatoire contrôlé par le modèle.
+        if (!FactureService.LireMontant(tarif, out var montant) || montant > 10000m)
+            ModelState.AddModelError("TarifSeance", ReglesFormulaires.AideTarif);
+        return montant;
+    }
+
     // Modification
     [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> Edit(int? id)
@@ -106,7 +129,7 @@ public class PsychiatresController : Controller
             Nom = psychiatre.Nom,
             Prenom = psychiatre.Prenom,
             Telephone = psychiatre.Telephone,
-            TarifSeance = psychiatre.TarifSeance,
+            TarifSeance = psychiatre.TarifSeance.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture),
             Horaires = psychiatre.Horaires,
             SpecialiteId = psychiatre.SpecialiteId
         };
@@ -121,6 +144,7 @@ public class PsychiatresController : Controller
     public async Task<IActionResult> Edit(int id, PsychiatreEditViewModel model)
     {
         if (id != model.PsychiatreId) return NotFound();
+        var tarif = await ValiderFicheAsync(model.SpecialiteId, model.TarifSeance);
 
         if (!ModelState.IsValid)
         {
@@ -134,7 +158,7 @@ public class PsychiatresController : Controller
         psychiatre.Nom = model.Nom;
         psychiatre.Prenom = model.Prenom;
         psychiatre.Telephone = model.Telephone;
-        psychiatre.TarifSeance = model.TarifSeance;
+        psychiatre.TarifSeance = tarif;
         psychiatre.Horaires = model.Horaires;
         psychiatre.SpecialiteId = model.SpecialiteId!.Value;
 

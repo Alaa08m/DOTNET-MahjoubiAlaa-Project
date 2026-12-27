@@ -1,0 +1,68 @@
+@using MahjoubiAlaa_MVC.ViewModels
+@{
+    var admin = User.IsInRole(RolesCabinet.Admin);
+    var psy = User.IsInRole(RolesCabinet.Psy);
+    var secretaire = User.IsInRole(RolesCabinet.Accueil);
+    var courant = ViewContext.RouteData.Values["controller"]?.ToString();
+    var pageSuivi = courant == "Dashboard" && ViewContext.RouteData.Values["action"]?.ToString() == "Suivi";
+    var liens = new List<(string Page, string Titre, string Icone)>
+    {
+        ("Dashboard", "Accueil", "accueil")
+    };
+    if (admin || psy || secretaire)
+    {
+        liens.Add(("RendezVous", "Planning", "planning"));
+        liens.Add(("Patients", "Patients", "patients"));
+        if (psy)
+        {
+            liens.Add(("Dashboard", "Suivi", "suivi"));
+            liens.Add(("Consultations", "Séances", "seances"));
+        }
+        if (psy || secretaire) liens.Add(("Ordonnances", "Ordonnances", "ordonnance"));
+        liens.Add(("Factures", "Facturation", "facture"));
+        liens.Add(("Psychiatres", "Psychiatres", "medecin"));
+    }
+    if (admin || psy)
+    {
+        liens.Add(("Specialites", "Spécialités", "specialites"));
+        liens.Add(("Diagnostics", "Diagnostics", "diagnostic"));
+        liens.Add(("Echelles", "Échelles", "echelle"));
+        liens.Add(("Medicaments", "Médicaments", "medicament"));
+    }
+    if (admin)
+    {
+        liens.Add(("Utilisateurs", "Utilisateurs", "comptes"));
+        liens.Add(("Audit", "Journal d’audit", "audit"));
+    }
+    var icones = Url.Content("~/images/horizon.svg");
+}
+<div class="hz-rail">
+    <div class="hz-marque">
+        <a asp-controller="Dashboard" asp-action="Index" aria-label="Synapse, accueil">
+            <partial name="_MarqueSynapse" />
+        </a>
+        <button type="button" class="hz-bouton d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#navigation" aria-label="Fermer le menu">
+            <svg aria-hidden="true"><use href="@(icones + "#fermer")" /></svg>
+        </button>
+    </div>
+    <nav class="hz-links @(admin ? "ad-nav" : psy ? "psy-nav" : "")" aria-label="Menu principal">
+        @foreach (var lien in liens)
+        {
+            if ((admin || psy) && (lien.Icone is "accueil" or "specialites" or "comptes"))
+            {
+                <span class="ad-group">@(lien.Icone == "accueil" ? "Cabinet" : lien.Icone == "specialites" ? "Référentiels" : "Administration")</span>
+            }
+            var suivi = lien.Icone == "suivi";
+            var actif = courant == lien.Page && suivi == pageSuivi
+                || courant == "Evaluations" && suivi
+                || courant == "Home" && lien.Icone == "accueil" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
+            <a asp-controller="@lien.Page" asp-action="@(suivi ? "Suivi" : "Index")"
+               data-menu="@lien.Icone"
+               aria-current="@(actif ? "page" : null)">
+                <svg aria-hidden="true"><use href="@(icones + "#" + lien.Icone)" /></svg>
+                @lien.Titre
+            </a>
+        }
+    </nav>
+    <partial name="_LoginPartial" />
+</div>

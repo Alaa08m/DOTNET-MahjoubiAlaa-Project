@@ -44,6 +44,7 @@ public record SeanceFacturable(int Id, DateTime Date, int PatientId, string Pati
 public record ResumeFacture(int Id, DateTime Date, DateTime DateSeance, string Patient,
     string Praticien, decimal Montant, decimal Remise, decimal Total, decimal Verse, string Statut)
 {
+    public int PatientId { get; init; }
     public decimal Reste => Total - Verse;
 }
 
@@ -58,7 +59,7 @@ public class CreationFacture
     [StringLength(12, ErrorMessage = "Montant trop long.")]
     public string? Remise { get; set; }
 
-    [Required] public string? TarifAffiche { get; set; }
+    [Required(ErrorMessage = "Rouvrez la facture pour actualiser le tarif.")] public string? TarifAffiche { get; set; }
 }
 
 public class SaisiePaiement
@@ -72,7 +73,8 @@ public class SaisiePaiement
     [Display(Name = "Mode de paiement")]
     public ModePaiement? Mode { get; set; }
 
-    [Required, Range(0, int.MaxValue)]
+    [Required(ErrorMessage = "Rouvrez la facture pour actualiser les paiements.")]
+    [Range(0, int.MaxValue, ErrorMessage = "Rouvrez la facture pour actualiser les paiements.")]
     public int? NombrePaiements { get; set; }
 }
 

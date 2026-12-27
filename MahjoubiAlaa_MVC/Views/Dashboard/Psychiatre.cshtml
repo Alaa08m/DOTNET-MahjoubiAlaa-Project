@@ -1,0 +1,66 @@
+@model TableauPsychiatre
+@{
+    ViewData["Title"] = "Tableau de bord · Psychiatre";
+    var nom = ViewData["NomHorizon"] as string;
+    var icones = Url.Content("~/images/horizon.svg");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+<div class="cabinet-dashboard psy-home">
+    <header class="hz-hero">
+        <partial name="_PaysageHorizon" />
+        <div class="hz-hero-copy">
+            <span class="psy-kicker">Espace psychiatre</span>
+            <h1>@(string.IsNullOrWhiteSpace(nom) ? "Bonjour" : $"Bonjour, {nom}")</h1>
+            <time datetime="@Model.Planning.Jour.ToString("yyyy-MM-dd")">@Model.Planning.Jour.ToString("dddd d MMMM yyyy", CultureInfo.GetCultureInfo("fr-FR"))</time>
+            <a class="btn btn-primary" asp-controller="RendezVous" asp-action="Index">
+                <svg aria-hidden="true"><use href="@icones#planning" /></svg>Ouvrir le planning
+            </a>
+        </div>
+    </header>
+    <div class="db-metrics">
+        <a class="db-metric" href="#journee">
+            <span class="db-symbol"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#planning" /></svg></span>
+            <span><strong>@Model.Planning.Lignes.Count</strong><span>Rendez-vous du jour</span></span>
+        </a>
+        <a class="db-metric" asp-controller="Patients" asp-action="Index">
+            <span class="db-symbol"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#patients" /></svg></span>
+            <span><strong>@Model.PatientsActifs</strong><span>Patients actifs</span></span>
+        </a>
+        <a class="db-metric" asp-action="Suivi">
+            <span class="db-symbol"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#suivi" /></svg></span>
+            <span><strong>@Model.Suivi.Nombre</strong><span>Suivis prioritaires</span></span>
+        </a>
+    </div>
+    <div class="db-grid">
+        <partial name="_Planning" model="Model.Planning" />
+        <div class="psy-side">
+            <section class="db-panel" id="suivi">
+                <div class="db-section-head">
+                    <h2><svg aria-hidden="true"><use href="@icones#suivi" /></svg> Suivi prioritaire</h2>
+                    <span class="psy-count">@Model.Suivi.Nombre</span>
+                </div>
+                <p class="db-note">Risque élevé à la dernière séance</p>
+                @if (Model.Suivi.Nombre == 0)
+                {
+                    <p class="db-empty">Aucun patient en suivi prioritaire.</p>
+                }
+                @foreach (var patient in Model.Suivi.Patients.Take(3))
+                {
+                    <a class="db-item" asp-controller="Patients" asp-action="Details" asp-route-id="@patient.Id">
+                        <partial name="_Initiales" model="patient.Nom" />
+                        <span>@patient.Nom <small class="db-note d-block">@patient.DerniereSeance.ToString("dd/MM/yyyy")</small></span>
+                        <svg aria-hidden="true"><use href="@icones#droite" /></svg>
+                    </a>
+                }
+                <a class="db-link" asp-action="Suivi">Tout le suivi →</a>
+            </section>
+            <nav class="db-panel psy-shortcuts" aria-label="Accès rapides">
+                <h2><svg aria-hidden="true"><use href="@icones#controle" /></svg> Accès rapides</h2>
+                <a class="db-item" asp-controller="Consultations" asp-action="Index">Mes séances <svg aria-hidden="true"><use href="@icones#fleche" /></svg></a>
+                <a class="db-item" asp-controller="Ordonnances" asp-action="Index">Ordonnances <svg aria-hidden="true"><use href="@icones#fleche" /></svg></a>
+            </nav>
+        </div>
+    </div>
+</div>

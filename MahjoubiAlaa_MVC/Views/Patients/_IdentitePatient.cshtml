@@ -1,0 +1,30 @@
+@model MahjoubiAlaa_MVC.ViewModels.DossierPatientViewModel
+@{
+    var p = Model.Patient;
+    var icones = Url.Content("~/images/horizon.svg");
+    string Lire(string? valeur) => string.IsNullOrWhiteSpace(valeur) ? "Non renseigné" : valeur;
+}
+<section class="hf-panel">
+    <h2 class="hf-heading"><svg aria-hidden="true"><use href="@icones#patients" /></svg>Fiche administrative</h2>
+    <dl class="hf-info">
+        <div><dt>CIN</dt><dd>@p.Cin</dd></div>
+        <div><dt>Date de naissance</dt><dd>@p.Naissance.ToString("dd/MM/yyyy")</dd></div>
+        <div><dt>Sexe</dt><dd>@Lire(p.Sexe)</dd></div>
+        <div><dt>Téléphone</dt><dd>@Lire(p.Telephone)</dd></div>
+        <div><dt>Personne à contacter</dt><dd>@Lire(p.Contact)</dd></div>
+        <div><dt>Adresse</dt><dd>@Lire(p.Adresse)</dd></div>
+        <div><dt>Psychiatre référent</dt><dd>Dr @p.Referent</dd></div>
+        <div><dt>Consentement au traitement des données</dt><dd>@(p.Consentement ? "Oui" : "Non")</dd></div>
+    </dl>
+</section>
+@if (Model.Clinique is { } clinique)
+{
+    <section class="hf-panel hf-clinical">
+        <h2 class="hf-heading"><svg aria-hidden="true"><use href="@icones#suivi" /></svg>Dossier clinique confidentiel</h2>
+        <dl class="hf-info hf-stack">
+            <div><dt>Antécédents personnels</dt><dd>@Lire(clinique.Personnels)</dd></div>
+            <div><dt>Antécédents familiaux</dt><dd>@Lire(clinique.Familiaux)</dd></div>
+            <div><dt>Allergies</dt><dd>@Lire(clinique.Allergies)</dd></div>
+        </dl>
+    </section>
+}

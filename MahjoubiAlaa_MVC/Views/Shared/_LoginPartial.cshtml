@@ -1,24 +1,23 @@
-﻿@using Microsoft.AspNetCore.Identity
-@using MahjoubiAlaa_MVC.Entity
-@inject SignInManager<ApplicationUser> SignInManager
-@inject UserManager<ApplicationUser> UserManager
-
-<ul class="navbar-nav ms-auto">
-@if (SignInManager.IsSignedIn(User))
-{
-    <li class="nav-item d-flex align-items-center me-2">
-        <span class="navbar-text">@UserManager.GetUserName(User)</span>
-    </li>
-    <li class="nav-item">
-        <form asp-controller="Account" asp-action="Logout" method="post">
-            <button type="submit" class="btn btn-outline-secondary btn-sm">Déconnexion</button>
-        </form>
-    </li>
+﻿@using MahjoubiAlaa_MVC.ViewModels
+@{
+    var nom = ViewData["NomHorizon"] as string ?? User.Identity?.Name ?? "Mon compte";
+    var role = User.IsInRole(RolesCabinet.Admin) ? "Administrateur" :
+        User.IsInRole(RolesCabinet.Psy) ? "Psychiatre" :
+        User.IsInRole(RolesCabinet.Accueil) ? "Secrétaire" : "Utilisateur";
 }
-else
-{
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Account" asp-action="Login">Connexion</a>
-    </li>
-}
-</ul>
+<div class="hz-profile">
+    <a class="hz-mon-profil" asp-controller="Profil" asp-action="Index"
+       aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Profil" ? "page" : null)"
+       aria-label="Mon profil, @nom" title="Mon profil">
+        <partial name="_AvatarProfil" model="nom" />
+        <span class="hz-personne">
+            <strong title="@nom">@nom</strong>
+            <small>@role</small>
+        </span>
+    </a>
+    <form asp-controller="Account" asp-action="Logout" method="post">
+        <button type="submit" class="hz-bouton" aria-label="Déconnexion" title="Déconnexion">
+            <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#sortie" /></svg>
+        </button>
+    </form>
+</div>

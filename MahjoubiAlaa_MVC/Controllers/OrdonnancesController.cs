@@ -10,9 +10,9 @@ namespace MahjoubiAlaa_MVC.Controllers;
 
 [Authorize(Roles = "Psychiatre,Secretaire")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class OrdonnancesController(ApplicationDbContext db, OrdonnanceService service) : Controller
+public class OrdonnancesController(ApplicationDbContext db, OrdonnanceService service, AuditService audit) : Controller
 {
-    public async Task<IActionResult> Index(int? patientId, string? recherche, int numero = 1)
+    public async Task<IActionResult> Index(int? patientId, string? recherche, int numero = 1, bool semaine = false)
     {
         const int taille = 15;
         var query = service.Accessibles(User);
@@ -20,16 +20,36 @@ public class OrdonnancesController(ApplicationDbContext db, OrdonnanceService se
             query = query.Where(o => o.Consultation.RendezVous.PatientId == patientId.Value);
 
         recherche = recherche?.Trim();
-        if (!string.IsNullOrEmpty(recherche))
-            query = query.Where(o => o.Consultation.RendezVous.Patient.Nom.Contains(recherche)
-                || o.Consultation.RendezVous.Patient.Prenom.Contains(recherche)
-                || o.Consultation.RendezVous.Patient.Cin.Contains(recherche));
+        if (User.IsInRole("Secretaire") && semaine)
+        {
+            var jour = DateTime.Today;
+            var lundi = jour.AddDays(-(((int)jour.DayOfWeek + 6) % 7));
+            var fin = lundi.AddDays(7);
+            query = query.Where(o => o.Date >= lundi && o.Date < fin);
+            ViewData["Semaine"] = true;
+        }
 
-        int pages = Math.Max(1, (int)Math.Ceiling(await query.CountAsync() / (double)taille));
+        var accueil = User.IsInRole("Secretaire");
+        foreach (var mot in ListesHorizon.Mots(recherche))
+        {
+            var reference = mot.StartsWith("ORD-", StringComparison.OrdinalIgnoreCase) ? mot[4..] : mot;
+            int.TryParse(reference.TrimStart('#'), out int id);
+            query = query.Where(o => o.OrdonnanceId == id
+                || EF.Functions.Collate(o.Consultation.RendezVous.Patient.Prenom + " "
+                    + o.Consultation.RendezVous.Patient.Nom + " " + o.Consultation.RendezVous.Patient.Cin,
+                    ListesHorizon.Collation).Contains(mot)
+                || (accueil && EF.Functions.Collate("Dr " + o.Consultation.RendezVous.Psychiatre.Prenom
+                    + " " + o.Consultation.RendezVous.Psychiatre.Nom, ListesHorizon.Collation).Contains(mot)));
+        }
+
+        int total = await query.CountAsync();
+        int pages = Math.Max(1, (int)Math.Ceiling(total / (double)taille));
         numero = Math.Clamp(numero, 1, pages);
         var lignes = await query.OrderByDescending(o => o.Date).ThenByDescending(o => o.OrdonnanceId)
             .Skip((numero - 1) * taille).Take(taille).Select(OrdonnanceService.Resume).ToListAsync();
-        return View(new ListeOrdonnances(lignes, patientId, recherche, numero, pages));
+        if (patientId.HasValue && lignes.Count > 0)
+            await audit.LireAsync(patientId.Value, "Historique des ordonnances");
+        return View(new ListeOrdonnances(lignes, patientId, recherche, numero, pages, total));
     }
 
     public async Task<IActionResult> Details(int id)
@@ -46,6 +66,7 @@ public class OrdonnancesController(ApplicationDbContext db, OrdonnanceService se
                         l.Medicament.Dosage, l.Posologie, l.Duree, l.Instructions)).ToList()))
             .SingleOrDefaultAsync();
         if (fiche == null) return NotFound();
+        await audit.LireSeanceAsync(fiche.ConsultationId, "Ordonnance");
         return View(fiche);
     }
 
@@ -71,6 +92,7 @@ public class OrdonnancesController(ApplicationDbContext db, OrdonnanceService se
                 }).ToList();
         }
         if (model.Lignes.Count == 0) model.Lignes.Add(new LigneOrdonnanceForm());
+        await audit.LireSeanceAsync(consultationId, id.HasValue ? "Ordonnance" : "Séance");
         return View(model);
     }
 
@@ -120,6 +142,9 @@ public class OrdonnancesController(ApplicationDbContext db, OrdonnanceService se
         if (!model.OrdonnanceId.HasValue) db.Ordonnances.Add(ordonnance);
         try
         {
+            if (db.ChangeTracker.HasChanges())
+                await audit.AjouterPourSeanceAsync(model.ConsultationId,
+                    model.OrdonnanceId.HasValue ? "Modification" : "Création", "Ordonnance");
             await db.SaveChangesAsync();
             await transaction.CommitAsync();
         }

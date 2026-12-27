@@ -1,0 +1,92 @@
+@{
+    Layout = "_Layout";
+    var controleur = ViewContext.RouteData.Values["controller"]?.ToString();
+    var rubrique = controleur switch
+    {
+        "RendezVous" => "Planning",
+        "Consultations" => "Séances",
+        "Factures" => "Facturation",
+        "Echelles" => "Échelles",
+        "Evaluations" => "Évaluations",
+        "Medicaments" => "Médicaments",
+        "Specialites" => "Spécialités",
+        "Utilisateurs" => "Utilisateurs et rôles",
+        _ => controleur
+    };
+    var retour = ViewData["RetourFiche"] as string ?? Url.Action("Index", controleur);
+    var contexte = ViewData["ContexteFiche"] as string;
+    var titre = ViewData["TitreFiche"] as string ?? ViewData["Title"] as string;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/fiches-horizon.css" asp-append-version="true" />
+}
+<div class="hf-page @(ViewData["FicheLarge"] is true ? "hf-wide" : "")">
+    @if (IsSectionDefined("ResumeFiche"))
+    {
+        <header class="hd-panorama d-print-none">
+            <div class="hz-hero hd-landscape">
+                <partial name="_PaysageHorizon" />
+                <span class="hd-caption">@rubrique</span>
+                <a href="@retour" class="hd-close" aria-label="Retour à la liste">
+                    <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#fermer" /></svg>
+                </a>
+            </div>
+            <div class="hd-identity">
+                @if (ViewData["AvatarFiche"] is string initiales)
+                {
+                    <partial name="_Initiales" model="initiales" />
+                }
+                else
+                {
+                    var icone = controleur == "Factures" ? "facture" : "ordonnance";
+                    <span class="hz-avatar"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#@icone" /></svg></span>
+                }
+                <div>
+                    <h1>@titre</h1>
+                    <p>@contexte</p>
+                </div>
+            </div>
+            <dl class="hd-summary">@await RenderSectionAsync("ResumeFiche")</dl>
+            <div class="hd-toolbar hf-controls">
+                <a class="btn btn-light hf-back" href="@retour">
+                    <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#droite" /></svg>Retour
+                </a>
+                @await RenderSectionAsync("ActionsFiche", required: false)
+            </div>
+        </header>
+    }
+    else
+    {
+        <header class="hz-hero hf-hero d-print-none">
+            <partial name="_PaysageHorizon" />
+            <div class="hf-id">
+                @if (ViewData["AvatarFiche"] is string nom)
+                {
+                    <partial name="_Initiales" model="nom" />
+                }
+                <div>
+                    <span class="hf-kicker">@rubrique</span>
+                    <h1>@titre</h1>
+                    @if (!string.IsNullOrWhiteSpace(contexte))
+                    {
+                        <p>@contexte</p>
+                    }
+                </div>
+            </div>
+            <div class="hf-controls">
+                @await RenderSectionAsync("ActionsFiche", required: false)
+                <a class="btn btn-light hf-back" href="@retour">
+                    <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#droite" /></svg>Retour
+                </a>
+            </div>
+        </header>
+    }
+    @if (ViewData["AvatarFiche"] != null)
+    {
+        <div class="d-none d-print-block"><h1>@titre</h1><p>@contexte</p></div>
+    }
+    @RenderBody()
+</div>
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

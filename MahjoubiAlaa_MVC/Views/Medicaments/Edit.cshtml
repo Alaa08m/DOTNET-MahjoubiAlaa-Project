@@ -1,9 +1,10 @@
 @model MahjoubiAlaa_MVC.ViewModels.MedicamentFormViewModel
 @{
+    Layout = "_LayoutFiche";
     ViewData["Title"] = Model.MedicamentId == 0 ? "Ajouter un médicament" : "Modifier le médicament";
 }
-<h1 class="h3 mb-3">@ViewData["Title"]</h1>
-<form asp-action="Edit" asp-route-id="@Model.MedicamentId" method="post" class="card card-body col-lg-8">
+<form asp-action="Edit" asp-route-id="@Model.MedicamentId" method="post" class="hf-form">
+    <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#medicament" /></svg>Présentation du médicament</h2>
     <input type="hidden" asp-for="MedicamentId" />
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
@@ -29,9 +30,9 @@
             <span asp-validation-for="Dosage" class="text-danger"></span>
         </div>
     </div>
-    <div>
-        <button class="btn btn-primary">Enregistrer</button>
+    <div class="hf-actions">
         <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+        <button class="btn btn-primary">Enregistrer</button>
     </div>
 </form>
 @section Scripts {

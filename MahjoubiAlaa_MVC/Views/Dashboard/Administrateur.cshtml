@@ -1,0 +1,111 @@
+@model TableauAdministration
+@{
+    ViewData["Title"] = "Tableau de bord · Administration";
+    var nom = ViewData["NomHorizon"] as string;
+    var icones = Url.Content("~/images/horizon.svg");
+    var fr = CultureInfo.GetCultureInfo("fr-FR");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/secretariat.css" asp-append-version="true" />
+}
+<div class="cabinet-dashboard secretariat ad-home">
+    <header class="hz-hero">
+        <partial name="_PaysageHorizon" />
+        <div class="hz-hero-copy">
+            <span class="ad-kicker">Administration</span>
+            <h1>@(string.IsNullOrWhiteSpace(nom) ? "Bonjour" : $"Bonjour, {nom}")</h1>
+            <time datetime="@Model.Jour.ToString("yyyy-MM-dd")">@Model.Jour.ToString("dddd d MMMM yyyy", fr)</time>
+        </div>
+        <a class="btn btn-light" asp-controller="Utilisateurs" asp-action="Edit">+ Nouvel utilisateur</a>
+    </header>
+    <div class="db-metrics">
+        <a class="db-metric" href="#journee">
+            <span class="db-symbol"><svg aria-hidden="true"><use href="@icones#planning" /></svg></span>
+            <span><strong>@Model.Planning.Lignes.Count</strong>Rendez-vous du jour</span>
+        </a>
+        <a class="db-metric" asp-controller="Utilisateurs" asp-action="Index" asp-route-etat="actif">
+            <span class="db-symbol"><svg aria-hidden="true"><use href="@icones#comptes" /></svg></span>
+            <span><strong>@Model.ComptesActifs</strong>Comptes actifs</span>
+        </a>
+        <a class="db-metric" href="#activite">
+            <span class="db-symbol"><svg aria-hidden="true"><use href="@icones#recettes" /></svg></span>
+            <span><strong>@AffichageFacture.Dh(Model.MoisCourant.Recettes)</strong>Encaissements du mois</span>
+        </a>
+    </div>
+    <div class="db-grid">
+        <partial name="_Planning" model="Model.Planning" />
+        <div class="ad-stack">
+            <section class="db-panel">
+                <h2>Accès rapides</h2>
+                <nav class="ad-shortcuts" aria-label="Accès rapides">
+                    <a asp-controller="Utilisateurs" asp-action="Index"><svg aria-hidden="true"><use href="@icones#comptes" /></svg>Utilisateurs</a>
+                    <a asp-controller="Psychiatres" asp-action="Index"><svg aria-hidden="true"><use href="@icones#medecin" /></svg>Psychiatres</a>
+                    <a asp-controller="Factures" asp-action="Index"><svg aria-hidden="true"><use href="@icones#facture" /></svg>Facturation</a>
+                </nav>
+            </section>
+            <section class="db-panel">
+                <div class="db-section-head">
+                    <h2>Activité récente</h2>
+                    <a asp-controller="Audit" asp-action="Index">Journal →</a>
+                </div>
+                @if (Model.Evenements.Count == 0)
+                {
+                    <p class="db-note">Aucune opération enregistrée.</p>
+                }
+                else
+                {
+                    <ol class="ad-feed">
+                        @foreach (var evt in Model.Evenements)
+                        {
+                            <li>
+                                <div><strong>@evt.Action</strong><small>@(evt.Rubrique ?? "Dossier") · @(evt.Compte ?? "Compte non renseigné")</small></div>
+                                <time datetime="@evt.Date.ToString("s")">@evt.Date.ToString(evt.Date.Date == Model.Jour ? "HH:mm" : "dd/MM HH:mm")</time>
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+        </div>
+    </div>
+    <div class="db-grid ad-history">
+        <section class="db-panel" id="activite">
+            <h2>Activité sur six mois</h2>
+            <p class="db-note">@Model.MoisCourant.Seances @(Model.MoisCourant.Seances == 1 ? "séance enregistrée" : "séances enregistrées") ce mois-ci.</p>
+            @{
+                int maxSeances = Math.Max(1, Model.Activite.Max(m => m.Seances));
+                decimal maxRecettes = Math.Max(1m, Model.Activite.Max(m => m.Recettes));
+                string Part(decimal valeur, decimal maximum) =>
+                    (100m * valeur / maximum).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+            }
+            <div class="table-responsive">
+                <table class="table db-chart align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mois</th>
+                            <th scope="col">Séances</th>
+                            <th scope="col">Recettes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var mois in Model.Activite)
+                    {
+                        <tr>
+                            <th scope="row">@mois.Mois.ToString("MMM yyyy", CultureInfo.GetCultureInfo("fr-FR"))</th>
+                            <td>
+                                @mois.Seances
+                                <div class="db-track" aria-hidden="true"><span style="width: @Part(mois.Seances, maxSeances)"></span></div>
+                            </td>
+                            <td>
+                                @AffichageFacture.Dh(mois.Recettes)
+                                <div class="db-track db-cash" aria-hidden="true"><span style="width: @Part(mois.Recettes, maxRecettes)"></span></div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <partial name="_Factures" model="Model.Factures" />
+    </div>
+</div>

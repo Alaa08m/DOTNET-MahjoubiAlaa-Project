@@ -4,22 +4,23 @@ namespace MahjoubiAlaa_MVC.ViewModels;
 
 public class PsychiatreCreateViewModel
 {
-    [Required(ErrorMessage = "Le nom est obligatoire."), StringLength(100)]
+    [Required(ErrorMessage = "Le nom est obligatoire."), StringLength(100, ErrorMessage = "Limitez ce champ à 100 caractères.")]
     public string Nom { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Le prénom est obligatoire."), StringLength(100)]
+    [Required(ErrorMessage = "Le prénom est obligatoire."), StringLength(100, ErrorMessage = "Limitez ce champ à 100 caractères.")]
     [Display(Name = "Prénom")]
     public string Prenom { get; set; } = string.Empty;
 
-    [Phone(ErrorMessage = "Numéro de téléphone invalide."), StringLength(20)]
+    [DataType(DataType.PhoneNumber), RegularExpression(ReglesFormulaires.Telephone, ErrorMessage = ReglesFormulaires.AideTelephone), StringLength(20, ErrorMessage = "Limitez ce champ à 20 caractères.")]
     [Display(Name = "Téléphone")]
     public string? Telephone { get; set; }
 
-    [Range(0, 10000, ErrorMessage = "Le tarif doit être entre 0 et 10000.")]
-    [Display(Name = "Tarif de la séance")]
-    public decimal TarifSeance { get; set; }
+    [Required(ErrorMessage = "Indiquez le tarif de la séance.")]
+    [StringLength(12, ErrorMessage = ReglesFormulaires.AideTarif)]
+    [Display(Name = "Tarif de la séance (DH)")]
+    public string? TarifSeance { get; set; }
 
-    [StringLength(300)]
+    [StringLength(300, ErrorMessage = "Limitez ce champ à 300 caractères.")]
     public string? Horaires { get; set; }
 
     [Required(ErrorMessage = "Choisissez une spécialité.")]
@@ -28,13 +29,16 @@ public class PsychiatreCreateViewModel
 
     // Compte de connexion
     [Required(ErrorMessage = "L'email est obligatoire."), EmailAddress(ErrorMessage = "Format d'email invalide.")]
+    [StringLength(256, ErrorMessage = "L’adresse e-mail est limitée à 256 caractères.")]
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Le mot de passe est obligatoire."), DataType(DataType.Password)]
-    [StringLength(100, MinimumLength = 8, ErrorMessage = "Au moins 8 caractères.")]
+    [RegularExpression(ReglesFormulaires.MotDePasse, ErrorMessage = ReglesFormulaires.AideMotDePasse)]
+    [StringLength(100, MinimumLength = 8, ErrorMessage = "Utilisez entre 8 et 100 caractères.")]
     [Display(Name = "Mot de passe")]
     public string MotDePasse { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Confirmez le mot de passe.")]
     [DataType(DataType.Password)]
     [Compare(nameof(MotDePasse), ErrorMessage = "Les mots de passe ne correspondent pas.")]
     [Display(Name = "Confirmer le mot de passe")]

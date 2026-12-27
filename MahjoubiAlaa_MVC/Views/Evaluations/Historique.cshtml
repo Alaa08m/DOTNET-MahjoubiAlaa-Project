@@ -1,64 +1,61 @@
 @model MahjoubiAlaa_MVC.ViewModels.HistoriqueEvaluations
 @{
+    Layout = "_LayoutPsychiatre";
     ViewData["Title"] = "Historique des évaluations";
 }
-<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+<header class="hz-hero sc-head">
+    <partial name="_PaysageHorizon" />
     <div>
-        <h1 class="h3 mb-1">Historique des évaluations</h1>
-        <p class="mb-0 text-muted">@Model.Patient · Vos séances</p>
+        <span class="sc-kicker">Suivi clinique</span>
+        <h1>Historique des évaluations</h1>
+        <p>@Model.Patient</p>
     </div>
-    <a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId" class="btn btn-outline-secondary">Dossier patient</a>
-</div>
-<form asp-action="Historique" method="get" class="d-flex flex-wrap gap-2 mb-3">
-    <input name="patientId" type="hidden" value="@Model.PatientId" />
-    <label for="echelleId" class="visually-hidden">Filtrer par échelle</label>
-    <select name="echelleId" id="echelleId" class="form-select w-auto">
-        <option value="">Toutes les échelles</option>
-        @foreach (var e in Model.Echelles)
+    <div class="sc-buttons">
+        <a class="btn btn-light" asp-action="Evolution" asp-route-patientId="@Model.PatientId"
+           asp-route-echelleId="@Model.EchelleId">Évolution des scores</a>
+        <a class="btn btn-light" asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId">Retour au dossier</a>
+    </div>
+</header>
+<section class="sc-panel">
+    <form asp-action="Historique" method="get" class="sc-tools justify-content-start">
+        <input name="patientId" type="hidden" value="@Model.PatientId" />
+        <label for="echelleId" class="visually-hidden">Filtrer par échelle</label>
+        <select data-filtre-horizon name="echelleId" id="echelleId" class="form-select w-auto">
+            <option value="">Toutes les échelles</option>
+            @foreach (var e in Model.Echelles)
+            {
+                <option value="@e.Value" selected="@e.Selected">@e.Text</option>
+            }
+        </select>
+        <button class="btn btn-outline-primary">Filtrer</button>
+        @if (Model.EchelleId.HasValue)
         {
-            <option value="@e.Value" selected="@e.Selected">@e.Text</option>
+            <a class="sc-link" asp-action="Historique" asp-route-patientId="@Model.PatientId">Effacer</a>
         }
-    </select>
-    <button class="btn btn-outline-primary">Filtrer</button>
-</form>
-@if (Model.Lignes.Count == 0)
-{
-    <p class="alert alert-info">Aucune évaluation à afficher.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead><tr><th>Séance</th><th>Échelle</th><th>Score</th><th>Interprétation indicative</th></tr></thead>
-            <tbody>
+    </form>
+    @if (Model.Lignes.Count == 0)
+    {
+        <p class="sc-empty">Aucune évaluation à afficher.</p>
+    }
+    else
+    {
+        <div class="sc-list psy-scores">
+            <div class="sc-row sc-labels" aria-hidden="true">
+                <span>Échelle et séance</span><span>Score</span><span>Interprétation indicative</span><span></span>
+            </div>
             @foreach (var v in Model.Lignes)
             {
-                <tr>
-                    <td>
-                        <a asp-controller="Consultations" asp-action="Details" asp-route-id="@v.ConsultationId">
-                            @v.Date.ToString("dd/MM/yyyy HH:mm")
-                        </a>
-                    </td>
-                    <th scope="row">@v.Nom</th>
-                    <td>@v.Score <small class="text-muted">(@v.Minimum à @v.Maximum)</small></td>
-                    <td>@(v.Interpretation ?? "Non renseignée")</td>
-                </tr>
+                <article class="sc-row">
+                    <div class="sc-name">
+                        <span class="hz-avatar"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#echelle" /></svg></span>
+                        <div><strong>@v.Nom</strong><small>@v.Date.ToString("dd/MM/yyyy · HH:mm")</small></div>
+                    </div>
+                    <div><strong class="psy-score">@v.Score</strong><small>De @v.Minimum à @v.Maximum</small></div>
+                    <div>@(v.Interpretation ?? "Non renseignée")</div>
+                    <a class="sc-link sc-end" asp-controller="Consultations" asp-action="Details" asp-route-id="@v.ConsultationId">Voir la séance →</a>
+                </article>
             }
-            </tbody>
-        </table>
-    </div>
-    @if (Model.Pages > 1)
-    {
-        <nav class="d-flex gap-3" aria-label="Pages des évaluations">
-            @if (Model.Page > 1)
-            {
-                <a asp-action="Historique" asp-route-patientId="@Model.PatientId" asp-route-echelleId="@Model.EchelleId" asp-route-numero="@(Model.Page - 1)">Précédent</a>
-            }
-            <span>Page @Model.Page sur @Model.Pages</span>
-            @if (Model.Page < Model.Pages)
-            {
-                <a asp-action="Historique" asp-route-patientId="@Model.PatientId" asp-route-echelleId="@Model.EchelleId" asp-route-numero="@(Model.Page + 1)">Suivant</a>
-            }
-        </nav>
+        </div>
+        <partial name="_PaginationHorizon" model="@(new MahjoubiAlaa_MVC.ViewModels.PaginationHorizon(Model.Page, Model.Pages, Model.Total))" />
     }
-}
+</section>

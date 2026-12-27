@@ -38,18 +38,14 @@ public class RendezVousService
     public async Task<RendezVous?> TrouverConflitAsync(int psychiatreId, DateTime debut, int dureeMinutes, int? ignorerId = null)
     {
         var fin = debut.AddMinutes(dureeMinutes);
-        var jour = debut.Date;
-        var lendemain = jour.AddDays(1);
 
-        var rdvsDuJour = await _context.RendezVous
+        // Une séance peut commencer la veille ou se terminer après minuit.
+        return await _context.RendezVous.AsNoTracking()
             .Where(r => r.PsychiatreId == psychiatreId
                      && r.Statut != StatutRendezVous.Annule
-                     && r.DateHeure >= jour && r.DateHeure < lendemain
+                     && r.DateHeure < fin && r.DateHeure.AddMinutes(r.DureeMinutes) > debut
                      && (ignorerId == null || r.RendezVousId != ignorerId))
-            .ToListAsync();
-
-        // Deux créneaux se chevauchent si chacun commence avant la fin de l'autre
-        return rdvsDuJour.FirstOrDefault(r =>
-            debut < r.DateHeure.AddMinutes(r.DureeMinutes) && fin > r.DateHeure);
+            .OrderBy(r => r.DateHeure)
+            .FirstOrDefaultAsync();
     }
 }

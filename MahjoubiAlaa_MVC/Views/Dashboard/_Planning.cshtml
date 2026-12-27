@@ -1,0 +1,81 @@
+@model PlanningDuJour
+<section class="db-panel" id="journee">
+    @if (Model.Clinique)
+    {
+        <div class="db-section-head">
+            <h2>Ma journée</h2>
+            @if (Model.Lignes.Count > 0)
+            {
+                <div class="db-filtre" role="group" aria-label="Rendez-vous à afficher" hidden>
+                    <button type="button" aria-pressed="true" data-filtre="tous">Tous</button>
+                    <button type="button" aria-pressed="false" data-filtre="futurs">À venir</button>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <h2><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#planning" /></svg> Planning du jour</h2>
+        <div class="db-filtre" role="group" aria-label="Rendez-vous à afficher" hidden>
+            <button type="button" aria-pressed="true" data-filtre="tous">Tous <span>@Model.Lignes.Count</span></button>
+            <button type="button" aria-pressed="false" data-filtre="confirmer">À confirmer <span>@Model.AConfirmer</span></button>
+        </div>
+    }
+    <div class="db-agenda" aria-label="Rendez-vous du jour" role="region" tabindex="0" hidden="@(Model.Lignes.Count == 0)">
+        @foreach (var rdv in Model.Lignes)
+        {
+            var lien = !Model.Clinique ? Url.Action("Index", "RendezVous",
+                new { date = Model.Jour.ToString("yyyy-MM-dd") })
+                : rdv.ConsultationId.HasValue
+                    ? Url.Action("Details", "Consultations", new { id = rdv.ConsultationId })
+                    : Url.Action("Create", "Consultations", new { rendezVousId = rdv.Id });
+            var action = !Model.Clinique ? "Ouvrir le planning"
+                : rdv.ConsultationId.HasValue ? "Consulter la séance" : "Saisir la séance";
+            <a class="db-rdv" href="@lien" data-fiche="rdv-@rdv.Id" aria-haspopup="dialog"
+               data-futur="@(rdv.AVenir(Model.Maintenant) ? "oui" : "non")"
+               data-confirmer="@(rdv.Statut == StatutRendezVous.Planifie ? "oui" : "non")">
+                <time datetime="@rdv.Heure.ToString("s")">@rdv.Heure.ToString("HH'h'mm")</time>
+                <partial name="_Initiales" model="rdv.Patient" />
+                <span class="db-identite">
+                    <strong>@rdv.Patient</strong>
+                    <small>@(Model.Clinique ? rdv.Type.Libelle() : rdv.Praticien) · @rdv.DureeMinutes min</small>
+                </span>
+                <span class="db-status db-@rdv.Statut">@(!Model.Clinique && rdv.Statut == StatutRendezVous.Planifie ? "À confirmer" : rdv.Statut.Libelle())</span>
+                <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#droite" /></svg>
+            </a>
+            <template id="rdv-@rdv.Id" data-titre="Rendez-vous">
+                <header>
+                    <partial name="_Initiales" model="rdv.Patient" />
+                    <h2>@rdv.Patient</h2>
+                    <small>@rdv.Statut.Libelle()</small>
+                </header>
+                <dl class="hd-fields">
+                    <div><dt>Date</dt><dd>@rdv.Heure.ToString("dd/MM/yyyy")</dd></div>
+                    <div><dt>Horaire</dt><dd>@rdv.Heure.ToString("HH:mm") · @rdv.DureeMinutes min</dd></div>
+                    <div><dt>Psychiatre</dt><dd>@rdv.Praticien</dd></div>
+                    @if (Model.Clinique)
+                    {
+                        <div><dt>Séance</dt><dd>@rdv.Type.Libelle()</dd></div>
+                    }
+                </dl>
+                <div class="hd-commands"><a class="btn btn-primary" href="@lien">@action</a></div>
+            </template>
+        }
+    </div>
+    @if (!Model.Clinique)
+    {
+        <div class="sec-vide" role="status" data-vide hidden="@(Model.Lignes.Count > 0)">
+            <img src="~/images/agenda-vide.svg" asp-append-version="true" alt="" width="156" height="96" />
+            <strong data-message>Aucun rendez-vous aujourd’hui</strong>
+            <span data-precision>Le planning de la journée est libre.</span>
+        </div>
+    }
+    else
+    {
+        <p class="db-empty" data-vide hidden="@(Model.Lignes.Count > 0)" role="status">
+            @(Model.Lignes.Count == 0 ? "Aucun rendez-vous à afficher aujourd’hui." : "Aucun rendez-vous à venir aujourd’hui.")
+        </p>
+    }
+    <a class="db-link" asp-controller="RendezVous" asp-action="Index"
+       asp-route-date="@Model.Jour.ToString("yyyy-MM-dd")">Planning complet <span aria-hidden="true">→</span></a>
+</section>

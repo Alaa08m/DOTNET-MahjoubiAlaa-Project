@@ -9,7 +9,7 @@ namespace MahjoubiAlaa_MVC.Controllers;
 
 [Authorize(Roles = "Administrateur,Secretaire,Psychiatre")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class FacturesController(FactureService service) : Controller
+public class FacturesController(FactureService service, AuditService audit) : Controller
 {
     private const string Gestion = "Administrateur,Secretaire";
 
@@ -42,6 +42,7 @@ public class FacturesController(FactureService service) : Controller
         var existante = await service.FactureExistanteAsync(id);
         if (existante.HasValue) return RedirectToAction(nameof(Details), new { id = existante.Value });
 
+        await audit.LireAsync(seance.PatientId, "Facturation");
         return View(new CreationFacture
         {
             Seance = seance, Remise = "0", TarifAffiche = seance.Tarif.ToString("0.00", CultureInfo.InvariantCulture)
@@ -87,6 +88,7 @@ public class FacturesController(FactureService service) : Controller
     {
         var model = await service.DetailsAsync(User, id);
         if (model == null) return NotFound();
+        await audit.LireAsync(model.Facture.PatientId, "Facture");
         return View(model);
     }
 

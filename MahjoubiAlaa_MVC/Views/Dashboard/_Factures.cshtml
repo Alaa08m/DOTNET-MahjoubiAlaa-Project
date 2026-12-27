@@ -1,0 +1,13 @@
+@model FacturesOuvertes
+<section class="db-panel" id="reglements">
+    <div class="db-embleme"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#facture" /></svg></div>
+    <h2>Règlements en attente</h2>
+    <p class="db-note">Toutes périodes confondues</p>
+    <a class="db-item" asp-controller="Factures" asp-action="Index" asp-route-statut="Impayee">
+        <span>Factures impayées</span><strong>@Model.Impayees</strong>
+    </a>
+    <a class="db-item" asp-controller="Factures" asp-action="Index" asp-route-statut="Partielle">
+        <span>Règlements partiels</span><strong>@Model.Partielles</strong>
+    </a>
+    <a class="db-link" asp-controller="Factures" asp-action="AFacturer">Séances à facturer →</a>
+</section>

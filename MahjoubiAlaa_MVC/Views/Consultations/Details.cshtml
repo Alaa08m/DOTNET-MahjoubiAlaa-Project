@@ -1,6 +1,12 @@
 ﻿@using MahjoubiAlaa_MVC.Models
-@model MahjoubiAlaa_MVC.Entity.Consultation
+@model MahjoubiAlaa_MVC.ViewModels.DetailSeance
 @{
+    Layout = "_LayoutFiche";
+    ViewData["FicheLarge"] = true;
+    var patient = Model.Patient;
+    ViewData["AvatarFiche"] = patient;
+    ViewData["TitreFiche"] = $"Séance du {Model.Date:dd/MM/yyyy à HH:mm}";
+    ViewData["ContexteFiche"] = $"{patient} · {Model.TypeSeance.Libelle()}";
     ViewData["Title"] = "Séance";
     string badge = Model.NiveauRisque switch
     {
@@ -9,52 +15,51 @@
         _ => "bg-danger"
     };
 }
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Séance du @Model.Date.ToString("dd/MM/yyyy HH:mm")</h1>
-    <div>
-        <a asp-action="Edit" asp-route-id="@Model.ConsultationId" class="btn btn-primary">Modifier</a>
-        <a asp-action="Index" class="btn btn-outline-secondary">Retour</a>
-    </div>
-</div>
-
+@section ResumeFiche {
+    <div><dt>Humeur</dt><dd>@Model.Humeur</dd></div>
+    <div><dt>Niveau de risque</dt><dd><span class="badge @badge">@Model.NiveauRisque.Libelle()</span></dd></div>
+    <div><dt>Motif</dt><dd>@Model.Motif</dd></div>
+}
+@section ActionsFiche {
+    <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.ConsultationId">Modifier</a>
+}
 @if (TempData["Succes"] != null)
 {
-    <div class="alert alert-success">@TempData["Succes"]</div>
+    <div class="alert alert-success" role="status">@TempData["Succes"]</div>
 }
-
-<div class="card mb-3">
-    <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-sm-3">Patient</dt>
-            <dd class="col-sm-9">@Model.RendezVous.Patient.Prenom @Model.RendezVous.Patient.Nom</dd>
-            <dt class="col-sm-3">Type de séance</dt>
-            <dd class="col-sm-9">@Model.RendezVous.TypeSeance.Libelle()</dd>
-            <dt class="col-sm-3">Motif</dt>
-            <dd class="col-sm-9">@Model.Motif</dd>
-            <dt class="col-sm-3">Humeur</dt>
-            <dd class="col-sm-9">@Model.Humeur</dd>
-            <dt class="col-sm-3">Niveau de risque</dt>
-            <dd class="col-sm-9"><span class="badge @badge">@Model.NiveauRisque.Libelle()</span></dd>
-        </dl>
-    </div>
+<section class="hf-panel d-none d-print-block">
+    <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#seances" /></svg>Résumé de la séance</h2>
+    <dl class="hf-info hf-notes">
+        <div><dt>Motif</dt><dd>@Model.Motif</dd></div>
+        <div><dt>Humeur</dt><dd>@Model.Humeur</dd></div>
+        <div><dt>Niveau de risque</dt><dd><span class="badge @badge">@Model.NiveauRisque.Libelle()</span></dd></div>
+    </dl>
+</section>
+<div class="hf-pair">
+    <section class="hf-panel">
+        <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#diagnostic" /></svg>Observations cliniques</h2>
+        <p class="hf-text">@Model.Observations</p>
+    </section>
+    <section class="hf-panel">
+        <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#suivi" /></svg>Plan de suite</h2>
+        <p class="hf-text">@(string.IsNullOrWhiteSpace(Model.PlanSuite) ? "Non renseigné" : Model.PlanSuite)</p>
+    </section>
 </div>
-
-<div class="card mb-3">
-    <div class="card-header">Observations cliniques</div>
-    <div class="card-body" style="white-space: pre-line">@Model.Observations</div>
+<section class="hf-panel hf-clinical d-print-none" aria-labelledby="titre-notes">
+    <h2 id="titre-notes" class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#bouclier" /></svg>Notes privées</h2>
+    <form asp-action="NotesPrivees" asp-route-id="@Model.ConsultationId" method="post" data-notes-privees>
+        <button class="btn btn-outline-primary btn-sm" type="submit" disabled aria-expanded="false" aria-controls="texte-notes">Afficher mes notes</button>
+        <noscript>Activez JavaScript pour afficher les notes privées.</noscript>
+        <small class="ms-1">Réservées à l’auteur · Masquage après une minute</small>
+        <p class="hf-text mt-3" id="texte-notes" hidden></p>
+        <p class="text-danger mb-0" role="alert"></p>
+    </form>
+</section>
+<div class="hf-follow">
+    @await Component.InvokeAsync("DiagnosticsSeance", new { id = Model.ConsultationId })
+    @await Component.InvokeAsync("EvaluationsSeance", new { id = Model.ConsultationId })
+    @await Component.InvokeAsync("OrdonnancesSeance", new { id = Model.ConsultationId })
 </div>
-
-<div class="card mb-3">
-    <div class="card-header">Plan de suite</div>
-    <div class="card-body" style="white-space: pre-line">@(string.IsNullOrWhiteSpace(Model.PlanSuite) ? "Non renseigné" : Model.PlanSuite)</div>
-</div>
-
-<div class="card mb-3 border-warning">
-    <div class="card-header">Notes privées</div>
-    <div class="card-body" style="white-space: pre-line">@(string.IsNullOrWhiteSpace(Model.NotesPrivees) ? "Aucune note" : Model.NotesPrivees)</div>
-</div>
-
-@await Component.InvokeAsync("DiagnosticsSeance", new { id = Model.ConsultationId })
-@await Component.InvokeAsync("EvaluationsSeance", new { id = Model.ConsultationId })
-@await Component.InvokeAsync("OrdonnancesSeance", new { id = Model.ConsultationId })
+@section Scripts {
+    <script src="~/js/notes-privees.js" asp-append-version="true"></script>
+}

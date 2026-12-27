@@ -6,14 +6,15 @@ public class PatientFormViewModel
 {
     public int PatientId { get; set; }
 
-    [Required(ErrorMessage = "Le nom est obligatoire."), StringLength(100)]
+    [Required(ErrorMessage = "Le nom est obligatoire."), StringLength(100, ErrorMessage = "Limitez ce champ à 100 caractères.")]
     public string Nom { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Le prénom est obligatoire."), StringLength(100)]
+    [Required(ErrorMessage = "Le prénom est obligatoire."), StringLength(100, ErrorMessage = "Limitez ce champ à 100 caractères.")]
     [Display(Name = "Prénom")]
     public string Prenom { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Le CIN est obligatoire."), StringLength(20)]
+    [Required(ErrorMessage = "Le CIN est obligatoire."), StringLength(20, ErrorMessage = "Limitez ce champ à 20 caractères.")]
+    [Display(Name = "CIN")]
     public string Cin { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "La date de naissance est obligatoire.")]
@@ -22,17 +23,18 @@ public class PatientFormViewModel
     [Display(Name = "Date de naissance")]
     public DateTime? DateNaissance { get; set; }
 
-    [StringLength(10)]
+    [StringLength(10, ErrorMessage = "Limitez ce champ à 10 caractères.")]
+    [RegularExpression("^(Homme|Femme)$", ErrorMessage = "Choisissez une valeur dans la liste.")]
     public string? Sexe { get; set; }
 
-    [Phone(ErrorMessage = "Numéro de téléphone invalide."), StringLength(20)]
+    [DataType(DataType.PhoneNumber), RegularExpression(ReglesFormulaires.Telephone, ErrorMessage = ReglesFormulaires.AideTelephone), StringLength(20, ErrorMessage = "Limitez ce champ à 20 caractères.")]
     [Display(Name = "Téléphone")]
     public string? Telephone { get; set; }
 
-    [StringLength(250)]
+    [StringLength(250, ErrorMessage = "Limitez ce champ à 250 caractères.")]
     public string? Adresse { get; set; }
 
-    [StringLength(200)]
+    [StringLength(200, ErrorMessage = "Limitez ce champ à 200 caractères.")]
     [Display(Name = "Personne à contacter")]
     public string? PersonneAContacter { get; set; }
 

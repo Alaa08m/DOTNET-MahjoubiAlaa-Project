@@ -112,6 +112,10 @@ namespace MahjoubiAlaa_MVC.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("Compte")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
@@ -122,6 +126,10 @@ namespace MahjoubiAlaa_MVC.Migrations
                     b.Property<int?>("PatientId")
                         .HasColumnType("int");
 
+                    b.Property<string>("RoleUtilisateur")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
                     b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
 
@@ -130,6 +138,8 @@ namespace MahjoubiAlaa_MVC.Migrations
                     b.HasIndex("PatientId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("Date", "AuditLogId");
 
                     b.ToTable("AuditLogs");
                 });

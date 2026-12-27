@@ -6,22 +6,23 @@ public class PsychiatreEditViewModel
 {
     public int PsychiatreId { get; set; }
 
-    [Required(ErrorMessage = "Le nom est obligatoire."), StringLength(100)]
+    [Required(ErrorMessage = "Le nom est obligatoire."), StringLength(100, ErrorMessage = "Limitez ce champ à 100 caractères.")]
     public string Nom { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Le prénom est obligatoire."), StringLength(100)]
+    [Required(ErrorMessage = "Le prénom est obligatoire."), StringLength(100, ErrorMessage = "Limitez ce champ à 100 caractères.")]
     [Display(Name = "Prénom")]
     public string Prenom { get; set; } = string.Empty;
 
-    [Phone(ErrorMessage = "Numéro de téléphone invalide."), StringLength(20)]
+    [DataType(DataType.PhoneNumber), RegularExpression(ReglesFormulaires.Telephone, ErrorMessage = ReglesFormulaires.AideTelephone), StringLength(20, ErrorMessage = "Limitez ce champ à 20 caractères.")]
     [Display(Name = "Téléphone")]
     public string? Telephone { get; set; }
 
-    [Range(0, 10000, ErrorMessage = "Le tarif doit être entre 0 et 10000.")]
-    [Display(Name = "Tarif de la séance")]
-    public decimal TarifSeance { get; set; }
+    [Required(ErrorMessage = "Indiquez le tarif de la séance.")]
+    [StringLength(12, ErrorMessage = ReglesFormulaires.AideTarif)]
+    [Display(Name = "Tarif de la séance (DH)")]
+    public string? TarifSeance { get; set; }
 
-    [StringLength(300)]
+    [StringLength(300, ErrorMessage = "Limitez ce champ à 300 caractères.")]
     public string? Horaires { get; set; }
 
     [Required(ErrorMessage = "Choisissez une spécialité.")]

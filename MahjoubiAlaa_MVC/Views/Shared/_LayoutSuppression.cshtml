@@ -1,0 +1,15 @@
+@{
+    Layout = "_Layout";
+    var id = ViewData["IdSuppression"]?.ToString();
+}
+<section class="hd-confirmation hd-standalone">
+    <partial name="_Halo" />
+    <h1 id="hd-question">@ViewData["Title"]</h1>
+    <strong class="hd-target">@ViewData["Cible"]</strong>
+    <div id="hd-message">@RenderBody()</div>
+    <form asp-action="Delete" asp-route-id="@id" method="post" class="hd-buttons">
+        @await RenderSectionAsync("Donnees", required: false)
+        <a class="btn btn-light" asp-action="Index" data-fermer>Annuler</a>
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+    </form>
+</section>

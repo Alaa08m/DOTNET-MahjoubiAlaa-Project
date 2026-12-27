@@ -32,4 +32,8 @@ public record EvaluationsSeance(int ConsultationId, int PatientId, bool EstRefer
     List<LigneEvaluation> Lignes, List<SelectListItem> Disponibles);
 
 public record HistoriqueEvaluations(int PatientId, string Patient, int? EchelleId,
-    List<SelectListItem> Echelles, List<LigneEvaluation> Lignes, int Page, int Pages);
+    List<SelectListItem> Echelles, List<LigneEvaluation> Lignes, int Page, int Pages, int Total);
+
+public record PointEvolution(int ConsultationId, DateTime Date, int Score, string Seance);
+public record SerieEvolution(int Id, string Nom, int Minimum, int Maximum, List<PointEvolution> Points);
+public record EvolutionScores(int PatientId, string Patient, int? EchelleId, List<SerieEvolution> Series);

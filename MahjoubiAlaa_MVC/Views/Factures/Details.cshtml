@@ -1,15 +1,26 @@
 @model DetailFacture
 @{
+    Layout = "_LayoutFiche";
+    ViewData["FicheLarge"] = true;
     var f = Model.Facture;
     var solde = f.Reste.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
     bool encaisser = f.Reste > 0 && (User.IsInRole("Administrateur") || User.IsInRole("Secretaire"));
+    ViewData["ContexteFiche"] = $"{f.Patient} · {f.Date:dd/MM/yyyy}";
     ViewData["Title"] = $"Facture {AffichageFacture.Numero(f.Id)}";
 }
 <link rel="stylesheet" href="~/css/facturation.css" asp-append-version="true" />
-<div class="d-print-none d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <a asp-action="Index">← Factures émises</a>
-    <button type="button" class="btn btn-outline-primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
-</div>
+@section ResumeFiche {
+    <div><dt>État du paiement</dt><dd><partial name="_Statut" model="f.Statut" /></dd></div>
+    <div><dt>Total</dt><dd>@AffichageFacture.Dh(f.Total)</dd></div>
+    <div><dt>Reste à payer</dt><dd>@AffichageFacture.Dh(f.Reste)</dd></div>
+}
+@section ActionsFiche {
+    @if (encaisser)
+    {
+        <a href="#encaissement" class="btn btn-outline-primary">Encaisser</a>
+    }
+    <button type="button" class="btn btn-primary" onclick="window.print()">Imprimer / PDF</button>
+}
 @if (TempData["Info"] != null)
 {
     <div class="alert alert-success d-print-none" role="status">@TempData["Info"]</div>
@@ -20,11 +31,11 @@
 }
 <div class="row g-4 justify-content-center fiche-facture">
     <div class="@(encaisser ? "col-xl-8 col-lg-7" : "col-xl-9") facture-colonne">
-        <article class="facture-document">
+        <article class="facture-document hf-doc">
             <div class="facture-entete">
                 <div>
-                    <div class="facture-surtitre">Cabinet de psychiatrie</div>
-                    <h1 class="h3 mb-0">Facture @AffichageFacture.Numero(f.Id)</h1>
+                    <partial name="_MarqueSynapse" />
+                    <h1 class="h3 mb-0 d-none d-print-block">Facture @AffichageFacture.Numero(f.Id)</h1>
                 </div>
                 <div class="text-end">
                     <partial name="_Statut" model="f.Statut" />
@@ -83,7 +94,7 @@
         <aside class="col-xl-4 col-lg-5 d-print-none">
             <form asp-action="Encaisser" asp-route-id="@f.Id" method="post" class="card card-body" id="encaissement"
                   data-solde="@solde">
-                <h2 class="h5">Enregistrer un paiement</h2>
+                <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#recettes" /></svg>Enregistrer un paiement</h2>
                 <p class="text-muted">Solde disponible · @AffichageFacture.Dh(f.Reste)</p>
                 <partial name="_Paiement" model="Model.Saisie" />
                 <button type="button" class="btn btn-link align-self-start px-0 mb-2" id="solder">Remplir avec le solde</button>
@@ -98,5 +109,6 @@
     }
 </div>
 @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
     <script src="~/js/facturation.js" asp-append-version="true"></script>
 }

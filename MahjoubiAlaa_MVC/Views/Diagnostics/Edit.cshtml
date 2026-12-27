@@ -1,9 +1,10 @@
 @model MahjoubiAlaa_MVC.Entity.Diagnostic
 @{
+    Layout = "_LayoutFiche";
     ViewData["Title"] = Model.DiagnosticId == 0 ? "Ajouter un diagnostic" : "Modifier le diagnostic";
 }
-<h1 class="h3 mb-3">@ViewData["Title"]</h1>
-<form asp-action="Edit" asp-route-id="@Model.DiagnosticId" method="post" class="col-lg-7">
+<form asp-action="Edit" asp-route-id="@Model.DiagnosticId" method="post" class="hf-form">
+    <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#diagnostic" /></svg>Classification</h2>
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <input type="hidden" asp-for="DiagnosticId" />
     <div class="mb-3">
@@ -21,7 +22,9 @@
         <input asp-for="Categorie" class="form-control" maxlength="100" />
         <span asp-validation-for="Categorie" class="text-danger"></span>
     </div>
-    <button class="btn btn-primary">Enregistrer</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+    <div class="hf-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+        <button class="btn btn-primary">Enregistrer</button>
+    </div>
 </form>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

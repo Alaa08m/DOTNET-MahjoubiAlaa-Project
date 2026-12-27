@@ -1,5 +1,6 @@
 ﻿using MahjoubiAlaa_MVC.Data;
 using MahjoubiAlaa_MVC.Entity;
+using MahjoubiAlaa_MVC.Services;
 using MahjoubiAlaa_MVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -16,21 +17,24 @@ public class PatientsController : Controller
 
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly AuditService _audit;
 
-    public PatientsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+    public PatientsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, AuditService audit)
     {
         _context = context;
         _userManager = userManager;
+        _audit = audit;
     }
 
     // Un psychiatre ne voit que SES patients ; les autres rôles voient tout
     private IQueryable<Patient> PatientsAccessibles()
     {
-        var query = _context.Patients.Include(p => p.Psychiatre).AsQueryable();
+        var query = _context.Patients.AsQueryable();
 
         if (User.IsInRole("Psychiatre"))
         {
             var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId)) return query.Where(p => false);
             query = query.Where(p => p.Psychiatre.UserId == userId);
         }
         return query;
@@ -75,17 +79,31 @@ public class PatientsController : Controller
     }
 
     // Liste, recherche et pagination
-    public async Task<IActionResult> Index(string? recherche, bool archives = false, int page = 1)
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Index(string? recherche, bool archives = false, int page = 1, int? psychiatreId = null)
     {
-        var query = PatientsAccessibles().Where(p => p.Archive == archives);
-
-        if (!string.IsNullOrWhiteSpace(recherche))
+        var query = PatientsAccessibles().AsNoTracking().Where(p => p.Archive == archives);
+        var referents = new List<SelectListItem>();
+        if (!User.IsInRole("Psychiatre"))
         {
-            var terme = recherche.Trim();
-            query = query.Where(p => p.Nom.Contains(terme)
-                                  || p.Prenom.Contains(terme)
-                                  || p.Cin.Contains(terme)
-                                  || (p.Telephone != null && p.Telephone.Contains(terme)));
+            var praticiens = await _context.Psychiatres.AsNoTracking().OrderBy(p => p.Nom)
+                .ThenBy(p => p.Prenom).ThenBy(p => p.PsychiatreId)
+                .Select(p => new { p.PsychiatreId, Nom = p.Prenom + " " + p.Nom }).ToListAsync();
+            referents = praticiens.Select(p => new SelectListItem("Dr " + p.Nom,
+                p.PsychiatreId.ToString(), p.PsychiatreId == psychiatreId)).ToList();
+            if (psychiatreId.HasValue) query = query.Where(p => p.PsychiatreId == psychiatreId.Value);
+        }
+        else psychiatreId = null;
+
+        recherche = recherche?.Trim();
+        foreach (var mot in ListesHorizon.Mots(recherche))
+        {
+            int.TryParse(mot.TrimStart('#'), out int dossier);
+            var chiffres = mot.Replace("-", "").Replace(".", "").Replace("(", "").Replace(")", "");
+            query = query.Where(p => p.PatientId == dossier
+                || EF.Functions.Collate(p.Prenom + " " + p.Nom + " " + p.Cin, ListesHorizon.Collation).Contains(mot)
+                || (chiffres != "" && p.Telephone != null && p.Telephone.Replace(" ", "").Replace("-", "")
+                    .Replace(".", "").Replace("(", "").Replace(")", "").Contains(chiffres)));
         }
 
         int total = await query.CountAsync();
@@ -93,9 +111,11 @@ public class PatientsController : Controller
         page = Math.Clamp(page, 1, totalPages);
 
         var patients = await query
-            .OrderBy(p => p.Nom).ThenBy(p => p.Prenom)
+            .OrderBy(p => p.Nom).ThenBy(p => p.Prenom).ThenBy(p => p.PatientId)
             .Skip((page - 1) * TaillePage)
             .Take(TaillePage)
+            .Select(p => new PatientAnnuaire(p.PatientId, p.Nom, p.Prenom, p.Cin,
+                p.DateNaissance, p.Telephone, p.Archive, p.Psychiatre.Prenom + " " + p.Psychiatre.Nom))
             .ToListAsync();
 
         return View(new PatientListViewModel
@@ -105,19 +125,29 @@ public class PatientsController : Controller
             AfficherArchives = archives,
             Page = page,
             TotalPages = totalPages,
+            PsychiatreId = psychiatreId,
+            Referents = referents,
             TotalPatients = total
         });
     }
 
     // Dossier du patient
-    public async Task<IActionResult> Details(int? id)
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Details(int? id, [FromServices] DossierPatientService dossiers,
+        RubriqueDossier? onglet = null, int numero = 1, bool? passes = null)
     {
         if (id == null) return NotFound();
+        var psy = User.IsInRole("Psychiatre");
+        var rubrique = onglet ?? (psy ? RubriqueDossier.Chronologie : RubriqueDossier.Fiche);
+        if (!psy && rubrique is not (RubriqueDossier.Fiche or RubriqueDossier.RendezVous))
+            return Forbid();
 
-        var patient = await PatientsAccessibles().FirstOrDefaultAsync(p => p.PatientId == id);
-        if (patient == null) return NotFound();
+        var dossier = await dossiers.ChargerAsync(User, id.Value, rubrique, numero, passes);
+        if (dossier == null) return NotFound();
 
-        return View(patient);
+        await _audit.LireAsync(id.Value, "Dossier patient");
+        return View(dossier);
     }
 
     // Création : Administrateur et Secrétaire
@@ -145,6 +175,7 @@ public class PatientsController : Controller
         AppliquerFicheAdministrative(patient, model);
 
         _context.Patients.Add(patient);
+        _audit.CreationPatient(patient);
         await _context.SaveChangesAsync();
 
         TempData["Succes"] = "Patient ajouté avec succès.";
@@ -156,33 +187,23 @@ public class PatientsController : Controller
     {
         if (id == null) return NotFound();
 
-        var patient = await PatientsAccessibles().FirstOrDefaultAsync(p => p.PatientId == id);
-        if (patient == null) return NotFound();
+        bool psy = User.IsInRole("Psychiatre");
+        var model = await PatientsAccessibles().AsNoTracking()
+            .Where(p => p.PatientId == id)
+            .Select(p => new PatientFormViewModel
+            {
+                PatientId = p.PatientId, Nom = p.Nom, Prenom = p.Prenom, Cin = p.Cin,
+                DateNaissance = p.DateNaissance, Sexe = p.Sexe, Telephone = p.Telephone,
+                Adresse = p.Adresse, PersonneAContacter = p.PersonneAContacter,
+                PsychiatreId = p.PsychiatreId, ConsentementDonnees = p.ConsentementDonnees,
+                AntecedentsPersonnels = psy ? p.AntecedentsPersonnels : null,
+                AntecedentsFamiliaux = psy ? p.AntecedentsFamiliaux : null,
+                Allergies = psy ? p.Allergies : null
+            }).SingleOrDefaultAsync();
+        if (model == null) return NotFound();
 
-        var model = new PatientFormViewModel
-        {
-            PatientId = patient.PatientId,
-            Nom = patient.Nom,
-            Prenom = patient.Prenom,
-            Cin = patient.Cin,
-            DateNaissance = patient.DateNaissance,
-            Sexe = patient.Sexe,
-            Telephone = patient.Telephone,
-            Adresse = patient.Adresse,
-            PersonneAContacter = patient.PersonneAContacter,
-            PsychiatreId = patient.PsychiatreId,
-            ConsentementDonnees = patient.ConsentementDonnees
-        };
-
-        // Les données cliniques ne sont envoyées qu'au psychiatre
-        if (User.IsInRole("Psychiatre"))
-        {
-            model.AntecedentsPersonnels = patient.AntecedentsPersonnels;
-            model.AntecedentsFamiliaux = patient.AntecedentsFamiliaux;
-            model.Allergies = patient.Allergies;
-        }
-
-        await ChargerPsychiatresAsync(model.PsychiatreId, patient.PsychiatreId);
+        if (!psy) await ChargerPsychiatresAsync(model.PsychiatreId, model.PsychiatreId);
+        await _audit.LireAsync(model.PatientId, "Dossier patient");
         return View(model);
     }
 
@@ -203,7 +224,7 @@ public class PatientsController : Controller
 
         if (!ModelState.IsValid)
         {
-            await ChargerPsychiatresAsync(model.PsychiatreId, patient.PsychiatreId);
+            if (!estPsychiatre) await ChargerPsychiatresAsync(model.PsychiatreId, patient.PsychiatreId);
             return View(model);
         }
 
@@ -220,6 +241,8 @@ public class PatientsController : Controller
             patient.PsychiatreId = model.PsychiatreId!.Value;
         }
 
+        if (_context.ChangeTracker.HasChanges())
+            _audit.Ajouter(patient.PatientId, "Modification", "Dossier patient");
         await _context.SaveChangesAsync();
         TempData["Succes"] = "Patient modifié avec succès.";
         return RedirectToAction(nameof(Index));
@@ -234,6 +257,8 @@ public class PatientsController : Controller
         var patient = await PatientsAccessibles().FirstOrDefaultAsync(p => p.PatientId == id);
         if (patient == null) return NotFound();
 
+        if (patient.Archive != archiver)
+            _audit.Ajouter(patient.PatientId, archiver ? "Archivage" : "Restauration", "Dossier patient");
         patient.Archive = archiver;
         await _context.SaveChangesAsync();
 

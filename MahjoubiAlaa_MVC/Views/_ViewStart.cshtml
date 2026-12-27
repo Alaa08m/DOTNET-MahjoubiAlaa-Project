@@ -1,3 +1,12 @@
-﻿@{
+﻿@using MahjoubiAlaa_MVC.Entity
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> Comptes
+@{
     Layout = "_Layout";
+    if (User.Identity?.IsAuthenticated == true && ViewData.Model is not ErrorViewModel)
+    {
+        var compte = await Comptes.GetUserAsync(User);
+        ViewData["NomHorizon"] = string.IsNullOrWhiteSpace(compte?.NomComplet)
+            ? User.Identity.Name : compte.NomComplet.Trim();
+    }
 }

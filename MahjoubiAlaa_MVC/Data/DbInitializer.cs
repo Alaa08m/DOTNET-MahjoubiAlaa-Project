@@ -12,13 +12,22 @@ public static class DbInitializer
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
 
+        var configuration = services.GetRequiredService<IConfiguration>();
+        bool demonstration = services.GetRequiredService<IHostEnvironment>().IsDevelopment();
+        string Parametre(string cle) => !string.IsNullOrWhiteSpace(configuration[cle])
+            ? configuration[cle]!
+            : throw new InvalidOperationException($"Paramètre d’initialisation manquant : {cle}. Voir CONFIGURATION.md.");
+
         await context.Database.MigrateAsync();
 
         // 1. Rôles
         foreach (var role in new[] { "Administrateur", "Psychiatre", "Secretaire" })
         {
             if (!await roleManager.RoleExistsAsync(role))
-                await roleManager.CreateAsync(new IdentityRole(role));
+            {
+                var creation = await roleManager.CreateAsync(new IdentityRole(role));
+                if (!creation.Succeeded) throw new InvalidOperationException("Création du rôle impossible.");
+            }
         }
 
         // Ne pas recréer un compte supprimé ou renommé par un administrateur.
@@ -26,13 +35,20 @@ public static class DbInitializer
         if (!await context.Users.AnyAsync())
         {
             await using var transaction = await context.Database.BeginTransactionAsync();
-            // 2. Comptes de test (données fictives)
-            await CreerUtilisateurAsync(userManager, "admin@cabinet.test",
-                "Administrateur du cabinet", "Admin@2026!", "Administrateur");
-            userPsy = await CreerUtilisateurAsync(userManager, "psychiatre@cabinet.test",
-                "Dr Fictif Psychiatre", "Psy@2026!", "Psychiatre");
-            await CreerUtilisateurAsync(userManager, "secretaire@cabinet.test",
-                "Secrétaire du cabinet", "Secret@2026!", "Secretaire");
+            if (demonstration)
+            {
+                await CreerUtilisateurAsync(userManager, "admin@cabinet.test",
+                    "Administrateur du cabinet", Parametre("Demonstration:Administrateur"), "Administrateur");
+                userPsy = await CreerUtilisateurAsync(userManager, "psychiatre@cabinet.test",
+                    "Dr Fictif Psychiatre", Parametre("Demonstration:Psychiatre"), "Psychiatre");
+                await CreerUtilisateurAsync(userManager, "secretaire@cabinet.test",
+                    "Secrétaire du cabinet", Parametre("Demonstration:Secretaire"), "Secretaire");
+            }
+            else
+            {
+                await CreerUtilisateurAsync(userManager, Parametre("Initialisation:EmailAdmin"),
+                    "Administrateur du cabinet", Parametre("Initialisation:MotDePasseAdmin"), "Administrateur");
+            }
             await transaction.CommitAsync();
         }
 
@@ -65,7 +81,7 @@ public static class DbInitializer
         }
 
         // 5. Patients fictifs
-        if (!context.Patients.Any() && context.Psychiatres.Any())
+        if (demonstration && !context.Patients.Any() && context.Psychiatres.Any())
         {
             var psy = await context.Psychiatres.FirstAsync();
             context.Patients.AddRange(
@@ -153,9 +169,9 @@ public static class DbInitializer
                 Actif = true
             };
             var creation = await userManager.CreateAsync(user, motDePasse);
-            if (!creation.Succeeded) throw new InvalidOperationException("Création du compte de démonstration impossible.");
+            if (!creation.Succeeded) throw new InvalidOperationException("Création du compte impossible.");
             var attribution = await userManager.AddToRoleAsync(user, role);
-            if (!attribution.Succeeded) throw new InvalidOperationException("Attribution du rôle de démonstration impossible.");
+            if (!attribution.Succeeded) throw new InvalidOperationException("Attribution du rôle impossible.");
         }
         return user;
     }

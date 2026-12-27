@@ -2,6 +2,7 @@
 
 namespace MahjoubiAlaa_MVC.Entity;
 
+[Microsoft.EntityFrameworkCore.Index(nameof(Date), nameof(AuditLogId))]
 public class AuditLog
 {
     public int AuditLogId { get; set; }
@@ -19,6 +20,13 @@ public class AuditLog
 
     // Qui a fait l'action (compte Identity)
     public string? UserId { get; set; }
+
+    // Conserver l'identité affichée et le rôle au moment de l'action.
+    [StringLength(256)]
+    public string? Compte { get; set; }
+
+    [StringLength(32)]
+    public string? RoleUtilisateur { get; set; }
 
     // Quel dossier patient est concerné (facultatif)
     public int? PatientId { get; set; }

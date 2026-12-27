@@ -30,9 +30,9 @@ public class UtilisateurService(ApplicationDbContext db, UserManager<Application
         const int taille = 12;
         var query = db.Users.AsNoTracking();
         recherche = recherche?.Trim();
-        if (!string.IsNullOrWhiteSpace(recherche))
-            query = query.Where(u => u.NomComplet.Contains(recherche)
-                || (u.Email != null && u.Email.Contains(recherche)));
+        foreach (var mot in ListesHorizon.Mots(recherche))
+            query = query.Where(u => EF.Functions.Collate(u.NomComplet + " " + (u.Email ?? ""),
+                ListesHorizon.Collation).Contains(mot));
         var affectations = from lien in db.UserRoles
                            join r in db.Roles on lien.RoleId equals r.Id
                            select new { lien.UserId, r.Name };

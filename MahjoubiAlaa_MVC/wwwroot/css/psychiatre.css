@@ -1,0 +1,105 @@
+/* Synapse · Horizon mixte, espace psychiatre */
+.hz-links.psy-nav { gap:.14rem; }
+.psy-nav .ad-group,.psy-kicker {
+    font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+}
+.psy-nav .ad-group { padding:.88rem 1rem .3rem; color:#a7bbde; }
+.psy-nav .ad-group:first-child { padding-top:0; }
+.psy-nav a { min-height:2.55rem; padding-block:.48rem; }
+@media (max-height:820px) {
+    .psy-nav .ad-group { padding-block:.5rem .2rem; }
+    .psy-nav a { min-height:2.3rem; padding-block:.37rem; font-size:.89rem; }
+}
+
+/* La journée et le suivi restent visibles côte à côte sur grand écran. */
+.psy-home .hz-hero { min-height:clamp(10.5rem,13vw,13rem); padding:clamp(1.25rem,2vw,2rem); }
+.psy-kicker,.psy-home h2 svg,.psy-home .db-rdv time { color:var(--syn-indigo); }
+.psy-home .hz-hero h1 {
+    font-size:clamp(1.65rem,2.6vw,2.4rem); font-weight:750; letter-spacing:-.045em;
+    color:var(--syn-nuit); margin:.22rem 0 .3rem;
+}
+.psy-home time { display:block; color:#40577c; font-size:.93rem; }
+.psy-home time::first-letter { text-transform:uppercase; }
+.psy-home .hz-hero .btn { margin-top:.9rem; font-weight:600; box-shadow:0 4px 12px #233e9b20; }
+.psy-home .db-grid { grid-template-columns:minmax(0,1.7fr) minmax(17.5rem,1fr); }
+.psy-home .db-metric:nth-child(3) .db-symbol { background:#efe9ff; color:#644c9c; }
+.psy-home .db-rdv:nth-of-type(3n) .hz-avatar { background:#efe9ff; color:#644c9c; }
+.psy-side { display:grid; min-width:0; gap:var(--db-gap); grid-template-columns:minmax(0,1fr); }
+.psy-home .db-panel h2 { display:flex; align-items:center; gap:.52rem; }
+.psy-home .db-link { gap:.36rem; }
+.psy-home .db-item { padding-block:.83rem; }
+.psy-home .psy-shortcuts { padding-bottom:.55rem; }
+.psy-shortcuts h2 { margin-bottom:1rem; }
+.psy-home .psy-shortcuts a { font-size:.91rem; }
+.psy-count,.psy-module .sc-tag[data-tone="Eleve"] { background:#ffebf0; color:#a33150; }
+.psy-count { border-radius:.7rem; padding:.22rem .58rem; font-size:.83rem; font-weight:700; }
+.psy-home #journee,.psy-home #suivi { scroll-margin-top:5rem; }
+.psy-home .db-rdv time { font-variant-numeric:tabular-nums; }
+.psy-home .db-rdv .db-identite strong { font-size:.97rem; }
+.psy-home .db-panel .db-rdv { border-radius:.45rem; }
+.psy-home .db-empty { text-align:center; }
+
+/* Recherche, annuaires et dossiers */
+.psy-module .sc-head h1 { margin:.18rem 0 0; }
+.psy-module .sc-head > div { min-width:0; overflow-wrap:anywhere; }
+.psy-module .sc-head .btn {
+    color:var(--syn-indigo); background:white; border-color:transparent; font-weight:650;
+}
+.psy-module .sc-head .btn:hover { color:white; background:var(--syn-indigo); }
+.psy-module .sc-row .sc-link,.psy-module .sc-row .btn { overflow-wrap:anywhere; }
+.psy-module .sc-name > .hz-avatar { flex:none; }
+.psy-module .sc-name strong,.psy-module .sc-name .sc-link { font-size:.98rem; color:var(--syn-nuit); }
+.psy-module .sc-name .sc-link:hover { color:var(--syn-indigo); text-decoration:underline; }
+.psy-module .sc-tag:is([data-tone="Actif"],[data-tone="Faible"]) { background:#d7f5ef; color:#12635b; }
+.psy-module .sc-tag[data-tone="Archive"] { color:#53637c; background:#edf1f8; }
+.psy-module .sc-tag { border-radius:.7rem; }
+.psy-module .sc-end { gap:.58rem; }
+.psy-module .sc-patients .sc-patient .sc-tag { margin-left:0; }
+.psy-module .sc-agenda { --sc-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(6rem,.68fr) minmax(8rem,1fr); }
+.psy-module .psy-patients { --sc-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(6rem,.8fr) minmax(5rem,.65fr) minmax(7rem,1fr); }
+.psy-module .psy-sessions { --sc-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(6rem,.65fr) minmax(7rem,.9fr); }
+.psy-module .psy-scores { --sc-columns:minmax(0,1fr) minmax(6rem,.5fr) minmax(0,1.35fr) auto; }
+.psy-module .psy-score { display:inline-block; padding:.2rem .65rem; color:var(--syn-indigo); background:#e7ecff; border-radius:.65rem; }
+.psy-module .psy-catalogue { --sc-columns:minmax(0,1.5fr) minmax(0,.78fr) minmax(0,1fr); }
+.psy-module .psy-catalogue .sc-labels span:last-child { text-align:left; }
+.psy-module .psy-catalogue.sc-panel .sc-labels { border:0; border-radius:var(--hz-rayon) var(--hz-rayon) 0 0; }
+.psy-module .sc-doctor { padding-bottom:1rem; }
+.psy-module .psy-ref { padding-bottom:0; }
+.psy-module .psy-ref header { padding-bottom:var(--sc-pad); }
+.psy-module .psy-ref small { margin-top:.42rem; font-size:.9rem; white-space:pre-line; }
+.psy-module .psy-range {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.55rem;
+    padding:1rem var(--sc-pad); margin-top:auto; border-top:1px solid var(--hz-trait);
+    font-size:.87rem; color:var(--hz-muted);
+}
+.psy-module .psy-range strong { color:var(--syn-indigo); }
+
+@media screen and (prefers-reduced-motion:no-preference) {
+    .psy-module :is(.sc-panel,.sc-row) { animation:hz-entree .32s var(--hz-ease) backwards; }
+    .psy-module .sc-row:nth-of-type(2),.psy-module .sc-doctor:nth-child(2) { animation-delay:.04s; }
+    .psy-module .sc-row:nth-of-type(n+3),.psy-module .sc-doctor:nth-child(n+3) { animation-delay:.08s; }
+}
+@media (max-width:830px), (min-width:992px) and (max-width:1150px) {
+    .psy-home .db-grid { grid-template-columns:minmax(0,1fr); }
+    .psy-home .psy-side { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+    .psy-module .psy-patients article.sc-row { grid-template-columns:minmax(0,1fr) auto; gap:.65rem; }
+    .psy-module .psy-patients .sc-labels { display:none; }
+    .psy-patients .sc-name,.psy-patients .sc-end { grid-column:1/-1; }
+    .psy-patients .sc-row > :nth-child(3) { justify-self:end; }
+}
+@media (max-width:760px), (min-width:992px) and (max-width:1090px) {
+    .psy-module .psy-scores article.sc-row { grid-template-columns:minmax(0,1fr); }
+    .psy-module .psy-scores article > :nth-child(3) { justify-self:start; }
+    .psy-module .psy-catalogue article.sc-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .psy-module .sc-head.hz-hero::before { background:linear-gradient(110deg,#e8edff 15%,#e8edffed 49%,#e8edff40); }
+}
+@media (max-width:620px) {
+    .psy-home .psy-side { grid-template-columns:minmax(0,1fr); }
+    .psy-home .hz-hero-copy { max-width:100%; }
+    .psy-home .hz-hero::before { background:linear-gradient(125deg,#e8edff 10%,#e8edffe6 45%,#e8edff21 95%); }
+    .psy-home .db-metric strong { text-align:center; }
+    .psy-home .db-metric { text-align:center; align-items:center; padding-inline:.35rem; overflow-wrap:anywhere; }
+}
+@media (pointer:coarse) {
+    .psy-nav a,.psy-module .sc-tabs button,.psy-module .sc-end > :is(a,button) { min-height:44px; }
+}

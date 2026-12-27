@@ -1,6 +1,15 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Confidentialité";
 }
-<h1>@ViewData["Title"]</h1>
-
-<p>Use this page to detail your site's privacy policy.</p>
+<h1>Confidentialité</h1>
+<section class="card card-body">
+    <h2 class="h5">Accès aux dossiers</h2>
+    <p>Les informations visibles dépendent de votre rôle dans le cabinet. Les consultations et les modifications des dossiers sont consignées dans le journal d’audit.</p>
+    <h2 class="h5">Notes privées</h2>
+    <p>Seul le psychiatre auteur de la séance peut lire ses notes privées. Dans le détail de la séance, elles se masquent au bout d’une minute ou lorsque vous quittez l’onglet. Leur contenu est exclu de l’impression et du journal d’audit.</p>
+    <h2 class="h5">Sécurité du poste</h2>
+    <p>La session expire après 30 minutes d’inactivité. Déconnectez-vous avant de quitter le poste et ne sélectionnez pas « Se souvenir de moi » sur un ordinateur partagé.</p>
+    <h2 class="h5">Utilisation de Synapse</h2>
+    <p>Cette version pédagogique est destinée aux données fictives. N’y saisissez aucune donnée réelle de patient.</p>
+    <div><a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Retour à l’accueil</a></div>
+</section>

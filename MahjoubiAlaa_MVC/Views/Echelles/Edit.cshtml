@@ -1,9 +1,10 @@
 @model MahjoubiAlaa_MVC.ViewModels.EchelleFormViewModel
 @{
+    Layout = "_LayoutFiche";
     ViewData["Title"] = Model.EchelleId == 0 ? "Ajouter une échelle" : "Modifier l’échelle";
 }
-<h1 class="h3 mb-3">@ViewData["Title"]</h1>
-<form asp-action="Edit" asp-route-id="@Model.EchelleId" method="post" class="col-lg-7">
+<form asp-action="Edit" asp-route-id="@Model.EchelleId" method="post" class="hf-form">
+    <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#echelle" /></svg>Informations sur l’échelle</h2>
     <input asp-for="EchelleId" type="hidden" />
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
@@ -16,6 +17,7 @@
         <textarea asp-for="Description" class="form-control" rows="3" maxlength="300"></textarea>
         <span asp-validation-for="Description" class="text-danger"></span>
     </div>
+    <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#controle" /></svg>Bornes du score</h2>
     <div class="row mb-3">
         <div class="col-sm-6">
             <label asp-for="ScoreMin" class="form-label"></label>
@@ -29,8 +31,10 @@
         </div>
     </div>
     <p class="form-text">Le maximum doit dépasser le minimum. Seuls le PHQ-9 (0 à 27) et le GAD-7 (0 à 21) disposent d’un barème automatique.</p>
-    <button class="btn btn-primary">Enregistrer</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+    <div class="hf-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+        <button class="btn btn-primary">Enregistrer</button>
+    </div>
 </form>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

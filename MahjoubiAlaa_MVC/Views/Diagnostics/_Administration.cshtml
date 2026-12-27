@@ -1,0 +1,42 @@
+@model MahjoubiAlaa_MVC.ViewModels.ListeHorizon<MahjoubiAlaa_MVC.Entity.Diagnostic>
+@{ var icones = Url.Content("~/images/horizon.svg"); }
+<header class="hz-hero sc-head">
+    <partial name="_PaysageHorizon" />
+    <div>
+        <span class="sc-kicker">Administration</span>
+        <h1>Diagnostics</h1>
+        <p>Référentiel des diagnostics</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Edit" asp-route-id="0">+ Nouveau diagnostic</a>
+</header>
+<div class="sc-panel">
+    <partial name="_RechercheHorizon" model="Model.Recherche" />
+    @if (Model.Lignes.Count == 0)
+    {
+        <p class="sc-empty">Aucun résultat pour cette sélection.</p>
+    }
+    else
+    {
+        <div class="sc-list sc-patients ad-directory">
+            <div class="sc-row sc-labels" aria-hidden="true">
+                <span>Diagnostic</span><span>Code</span><span>Catégorie</span><span></span>
+            </div>
+            @foreach (var d in Model.Lignes)
+            {
+                <a class="sc-row sc-patient" asp-action="Edit" asp-route-id="@d.DiagnosticId"
+                   data-fiche="diagnostic-@d.DiagnosticId" aria-controls="fiche-flottante"
+                   aria-haspopup="dialog">
+                    <span class="sc-name">
+                        <span class="hz-avatar"><svg aria-hidden="true"><use href="@icones#diagnostic" /></svg></span>
+                        <strong>@d.Libelle</strong>
+                    </span>
+                    <span><span class="sc-count">@d.Code</span></span>
+                    <span>@(string.IsNullOrWhiteSpace(d.Categorie) ? "Non renseignée" : d.Categorie)</span>
+                    <svg aria-hidden="true"><use href="@icones#droite" /></svg>
+                </a>
+                <partial name="_Fiche" model="d" />
+            }
+        </div>
+    }
+    <partial name="_PaginationHorizon" model="Model.Pagination" />
+</div>

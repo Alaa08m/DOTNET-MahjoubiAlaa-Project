@@ -1,0 +1,21 @@
+@{
+    Layout = "_Layout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages-secretariat.css" asp-append-version="true" />
+}
+<div class="sc-module psy-module">
+    @if (TempData["Succes"] is string succes)
+    {
+        <div role="status" class="alert alert-success">@succes</div>
+    }
+    @if (TempData["Erreur"] is string erreur)
+    {
+        <div role="alert" class="alert alert-danger">@erreur</div>
+    }
+    @RenderBody()
+</div>
+@section Scripts {
+    <script src="~/js/pages-secretariat.js" asp-append-version="true"></script>
+    <script src="~/js/administration.js" asp-append-version="true"></script>
+}

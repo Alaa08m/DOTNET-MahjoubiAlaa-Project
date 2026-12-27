@@ -68,7 +68,20 @@ public class UtilisateursController(ApplicationDbContext db, UserManager<Applica
         await PreparerAsync(model, id);
         if (id == null && string.IsNullOrWhiteSpace(model.MotDePasse))
             ModelState.AddModelError(nameof(model.MotDePasse), "Indiquez le mot de passe initial.");
-        if (model.Role != RolesCabinet.Psy && string.IsNullOrWhiteSpace(model.NomComplet))
+        if (model.Role == RolesCabinet.Psy)
+        {
+            if (string.IsNullOrWhiteSpace(model.Prenom))
+                ModelState.AddModelError(nameof(model.Prenom), "Indiquez le prénom.");
+            if (string.IsNullOrWhiteSpace(model.Nom))
+                ModelState.AddModelError(nameof(model.Nom), "Indiquez le nom.");
+            if (!model.SpecialiteId.HasValue || !model.Specialites.Any(s => s.Value == model.SpecialiteId.Value.ToString()))
+                ModelState.AddModelError(nameof(model.SpecialiteId), "Choisissez une spécialité disponible.");
+            if (!FactureService.LireMontant(model.Tarif, out var tarif) || tarif > 10000m)
+                ModelState.AddModelError(nameof(model.Tarif), ReglesFormulaires.AideTarif);
+        }
+        else if (!RolesCabinet.Connu(model.Role))
+            ModelState.AddModelError(nameof(model.Role), "Choisissez un rôle du cabinet.");
+        else if (string.IsNullOrWhiteSpace(model.NomComplet))
             ModelState.AddModelError(nameof(model.NomComplet), "Indiquez le nom complet.");
         if (!ModelState.IsValid) return View(model);
 

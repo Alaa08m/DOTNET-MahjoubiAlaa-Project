@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 212" role="img" aria-labelledby="title">
+  <title id="title">Synapse</title>
+  <defs>
+    <path id="hemisphere" d="M124 29
+      C124 11 112 1 95 2
+      C77 3 65 14 58 33
+      C32 36 17 58 21 85
+      C-7 106 -2 144 26 158
+      C29 184 53 201 78 197
+      C98 221 123 209 123 187
+      C123 160 122 146 113 135
+      C103 123 87 116 70 108
+      A13 13 0 1 1 75 99
+      C95 108 111 115 124 133
+      V71 A15 15 0 0 1 124 42Z"/>
+  </defs>
+  <use href="#hemisphere" fill="#414EAC"/>
+  <use href="#hemisphere" transform="translate(256 0) scale(-1 1)" fill="#65C9D5"/>
+</svg>

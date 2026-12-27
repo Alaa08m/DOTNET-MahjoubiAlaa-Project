@@ -1,0 +1,47 @@
+@model MahjoubiAlaa_MVC.ViewModels.DossierPatientViewModel
+@{
+    var icones = Url.Content("~/images/horizon.svg");
+    var fr = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+}
+<header class="dp-heading">
+    <h2 id="dp-titre">
+        <svg aria-hidden="true"><use href="@icones#planning" /></svg>Rendez-vous
+        <span class="dp-count">@Model.Total</span>
+    </h2>
+    <nav class="dp-period" aria-label="Période des rendez-vous">
+        <a asp-action="Details" asp-route-id="@Model.Patient.PatientId" asp-route-onglet="RendezVous"
+           asp-route-passes="false" aria-current="@(!Model.Passes ? "page" : null)">À venir</a>
+        <a asp-action="Details" asp-route-id="@Model.Patient.PatientId" asp-route-onglet="RendezVous"
+           asp-route-passes="true" aria-current="@(Model.Passes ? "page" : null)">Passés</a>
+    </nav>
+</header>
+@if (Model.RendezVous.Count == 0)
+{
+    <div class="dp-empty">
+        <img src="~/images/agenda-vide.svg" alt="" width="112" height="82" />
+        @(Model.Passes ? "Aucun rendez-vous passé." : "Aucun rendez-vous à venir.")
+    </div>
+}
+else
+{
+    <ol class="dp-track">
+        @foreach (var r in Model.RendezVous)
+        {
+            <li class="dp-event">
+                <time datetime="@r.Date.ToString("yyyy-MM-ddTHH:mm", fr)">
+                    @r.Date.ToString("dd MMM", fr)<small>@r.Date.Year</small>
+                </time>
+                <span class="dp-icon" data-icone="planning"><svg aria-hidden="true"><use href="@icones#planning" /></svg></span>
+                <div class="dp-appointment">
+                    <div>
+                        <strong>@r.Date.ToString("HH:mm") · @r.Type.Libelle()</strong>
+                        <small>Dr @r.Psychiatre · @r.Duree min</small>
+                        <a class="dp-link" asp-controller="RendezVous" asp-action="Index" asp-route-date="@r.Date.ToString("yyyy-MM-dd", fr)"
+                           asp-route-psychiatreId="@r.PsychiatreId">Voir dans le planning →</a>
+                    </div>
+                    <span class="dp-state" data-etat="@r.Statut">@r.Statut.Libelle()</span>
+                </div>
+            </li>
+        }
+    </ol>
+}

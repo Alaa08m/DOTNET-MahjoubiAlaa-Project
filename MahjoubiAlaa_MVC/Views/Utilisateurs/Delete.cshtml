@@ -1,21 +1,16 @@
 @model MahjoubiAlaa_MVC.ViewModels.SuppressionUtilisateur
 @{
-    ViewData["Title"] = "Supprimer le compte";
+    Layout = "_LayoutSuppression";
+    ViewData["Title"] = "Supprimer ce compte ?";
+    ViewData["Cible"] = $"{Model.Nom} · {Model.Email}";
+    ViewData["IdSuppression"] = Model.Id;
 }
-<div class="col-lg-8">
-    <h1 class="h3">Supprimer le compte</h1>
-    <p class="fs-5">@Model.Nom · @Model.Email</p>
-    <div class="alert alert-warning">
-        <p>La suppression de ce compte est définitive. Pour suspendre son accès sans perdre son historique, utilisez « Désactiver » dans la liste.</p>
-        @if (Model.AvecFiche)
-        {
-            <p>La fiche du psychiatre sera aussi supprimée si elle ne possède aucun patient ni rendez-vous.</p>
-        }
-        <p class="mb-0">Les comptes associés au journal d’audit sont conservés.</p>
-    </div>
-    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-        <input type="hidden" name="version" value="@Model.Version" />
-        <button type="submit" class="btn btn-danger">Supprimer définitivement</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
-    </form>
-</div>
+<p>Cette action est définitive. Pour suspendre l’accès et garder l’historique, choisissez « Désactiver ».</p>
+@if (Model.AvecFiche)
+{
+    <p>La fiche du psychiatre sera aussi supprimée si elle ne possède aucun patient ni rendez-vous.</p>
+}
+<p>Les comptes associés au journal d’audit sont conservés.</p>
+@section Donnees {
+    <input type="hidden" name="version" value="@Model.Version" />
+}

@@ -1,17 +1,9 @@
 ﻿@model MahjoubiAlaa_MVC.Entity.Psychiatre
 @{
-    ViewData["Title"] = "Supprimer le psychiatre";
+    Layout = "_LayoutSuppression";
+    ViewData["Title"] = "Supprimer ce psychiatre ?";
+    ViewData["Cible"] = $"Dr {Model.Prenom} {Model.Nom} · {Model.Specialite.Nom}";
+    ViewData["IdSuppression"] = Model.PsychiatreId;
 }
-
-<h1 class="h3 mb-3">Supprimer le psychiatre</h1>
-
-<div class="alert alert-warning">
-    Voulez-vous vraiment supprimer <strong>@Model.Prenom @Model.Nom</strong>
-    (@Model.Specialite.Nom) ? Son compte de connexion sera aussi supprimé.
-</div>
-
-<form asp-action="Delete" method="post">
-    <input type="hidden" asp-for="PsychiatreId" />
-    <button type="submit" class="btn btn-danger">Oui, supprimer</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
-</form>
+<p>Son compte de connexion sera également supprimé. Cette action est définitive.</p>
+<p>La suppression est bloquée si la fiche a des patients ou des rendez-vous.</p>

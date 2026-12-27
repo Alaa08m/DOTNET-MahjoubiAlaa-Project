@@ -1,0 +1,16 @@
+@using MahjoubiAlaa_MVC.ViewModels
+@model string
+@{
+    var style = ViewData["StyleAvatar"] as string ?? User.FindFirst(ProfilViewModel.ClaimAvatar)?.Value;
+    var nom = Model.StartsWith("Dr ", StringComparison.OrdinalIgnoreCase) ? Model[3..] : Model;
+}
+<span class="hz-photo" data-avatar="@style" aria-hidden="true">
+    @if (style is "portrait" or "portrait2")
+    {
+        <svg viewBox="0 0 100 100"><use href="@(Url.Content("~/images/portraits.svg") + "#" + style)" /></svg>
+    }
+    else
+    {
+        <partial name="_Initiales" model="nom" />
+    }
+</span>

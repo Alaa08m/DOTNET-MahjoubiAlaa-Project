@@ -5,18 +5,41 @@ using MahjoubiAlaa_MVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace MahjoubiAlaa_MVC.Controllers;
 
 [Authorize(Roles = "Administrateur,Psychiatre")]
 public class EchellesController(ApplicationDbContext db) : Controller
 {
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? recherche, string? filtre, int numero = 1)
     {
-        var lignes = await db.Echelles.AsNoTracking().OrderBy(e => e.Nom)
+        var query = db.Echelles.AsNoTracking();
+        recherche = recherche?.Trim();
+        foreach (var mot in ListesHorizon.Mots(recherche))
+        {
+            var compact = mot.Replace("-", "").Replace(" ", "");
+            query = query.Where(e => EF.Functions.Collate(e.Nom + " " + (e.Description ?? ""),
+                    ListesHorizon.Collation).Contains(mot)
+                || (compact != "" && EF.Functions.Collate(e.Nom.Replace("-", "").Replace(" ", ""),
+                    ListesHorizon.Collation).Contains(compact)));
+        }
+        var barre = new RechercheHorizon(recherche, "Nom ou description");
+        bool admin = User.IsInRole("Administrateur");
+        if (admin)
+        {
+            if (filtre is "oui" or "non")
+            {
+                bool utilisee = filtre == "oui";
+                query = query.Where(e => db.Evaluations.Any(v => v.EchelleId == e.EchelleId) == utilisee);
+            }
+            barre = new RechercheHorizon(recherche, barre.Indice, filtre, "Toutes les échelles",
+                [new SelectListItem("Déjà utilisées", "oui"), new SelectListItem("Modifiables", "non")]);
+        }
+        return View(await query.OrderBy(e => e.Nom).ThenBy(e => e.EchelleId)
             .Select(e => new LigneEchelle(e.EchelleId, e.Nom, e.Description, e.ScoreMin, e.ScoreMax,
-                db.Evaluations.Any(v => v.EchelleId == e.EchelleId))).ToListAsync();
-        return View(lignes);
+                admin && db.Evaluations.Any(v => v.EchelleId == e.EchelleId)))
+            .PaginerAsync(numero, 9, barre));
     }
 
     [Authorize(Roles = "Administrateur")]

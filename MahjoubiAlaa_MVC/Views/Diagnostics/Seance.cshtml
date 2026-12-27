@@ -1,15 +1,18 @@
 @model MahjoubiAlaa_MVC.ViewModels.DiagnosticsSeanceViewModel
 @{
+    Layout = "_LayoutFiche";
+    ViewData["RetourFiche"] = Url.Action("Details", "Consultations", new { id = Model.ConsultationId });
+    ViewData["ContexteFiche"] = $"{Model.Patient} · Séance du {Model.Date:dd/MM/yyyy à HH:mm}";
+    ViewData["FicheLarge"] = true;
     ViewData["Title"] = "Diagnostics de la séance";
 }
-<h1 class="h3">Diagnostics de la séance</h1>
-<p class="text-muted">@Model.Patient · @Model.Date.ToString("dd/MM/yyyy HH:mm")</p>
 @if (TempData["Erreur"] != null) { <div class="alert alert-danger">@TempData["Erreur"]</div> }
 @if (Model.Choix.Count == 0)
 {
     <p class="alert alert-info">Le catalogue est vide. Contactez l’administrateur.</p>
 }
-<form asp-action="Seance" asp-route-id="@Model.ConsultationId" method="post">
+<form asp-action="Seance" asp-route-id="@Model.ConsultationId" method="post" class="hf-form">
+    <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#diagnostic" /></svg>Choix des diagnostics</h2>
     <input asp-for="ConsultationId" type="hidden" />
     <div asp-validation-summary="All" class="text-danger"></div>
     @if (Model.Choix.Count > 0)
@@ -18,7 +21,7 @@
         @for (var i = 0; i < Model.Choix.Count; i++)
         {
             var d = Model.Catalogue[i];
-            <div class="card card-body mb-2">
+            <div class="hf-diagnosis">
                 <input type="hidden" asp-for="Choix[i].DiagnosticId" />
                 <div class="row align-items-center gy-2">
                     <div class="col-md-5">
@@ -33,6 +36,7 @@
                     <div class="col-md-5">
                         <label asp-for="Choix[i].Remarque" class="visually-hidden">Remarque pour @d.Code</label>
                         <input asp-for="Choix[i].Remarque" maxlength="300" class="form-control" placeholder="Remarque facultative" />
+                        <span asp-validation-for="Choix[i].Remarque" class="text-danger"></span>
                     </div>
                 </div>
             </div>

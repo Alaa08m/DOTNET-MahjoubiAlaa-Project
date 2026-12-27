@@ -1,0 +1,107 @@
+@model MahjoubiAlaa_MVC.ViewModels.EvolutionScores
+@{
+    ViewData["Title"] = "Évolution des scores";
+    var icones = Url.Content("~/images/horizon.svg");
+    var donnees = Model.Series.Select(s => new {
+        id = s.Id, nom = s.Nom, min = s.Minimum, max = s.Maximum,
+        points = s.Points.Select(p => new {
+            date = p.Date.ToString("yyyy-MM-ddTHH:mm:ss", System.Globalization.CultureInfo.InvariantCulture),
+            score = p.Score, seance = p.Seance,
+            lien = Url.Action("Details", "Consultations", new { id = p.ConsultationId })
+        })
+    });
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages-secretariat.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/evolution.css" asp-append-version="true" />
+}
+<div class="sc-module psy-module ev-page" id="evolution" data-echelle="@Model.EchelleId">
+    <div class="ev-top">
+        <a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId" asp-route-onglet="Evaluations">
+            <svg aria-hidden="true"><use href="@icones#droite" /></svg>Retour au dossier
+        </a>
+        <span><svg aria-hidden="true"><use href="@icones#bouclier" /></svg>Espace psychiatre</span>
+    </div>
+    <header class="hz-hero sc-head">
+        <partial name="_PaysageHorizon" />
+        <div>
+            <span class="sc-kicker">Évaluations · Dossier n° @Model.PatientId.ToString("D4")</span>
+            <h1>Évolution des scores</h1>
+            <p>@Model.Patient</p>
+        </div>
+        <a class="btn btn-light" asp-action="Historique" asp-route-patientId="@Model.PatientId" id="ev-historique">
+            <svg aria-hidden="true"><use href="@icones#audit" /></svg>Historique
+        </a>
+    </header>
+    @if (Model.Series.Count == 0)
+    {
+        <p class="sc-panel sc-empty">Aucune échelle disponible dans le catalogue.</p>
+    }
+    else
+    {
+        <noscript><p class="sc-panel sc-empty">Activez JavaScript pour afficher la courbe ou consultez l’historique des scores.</p></noscript>
+        <script type="application/json" id="ev-donnees">@Json.Serialize(donnees)</script>
+        <div class="ev-tools" id="ev-outils" hidden>
+            <div class="ev-scales" role="group" aria-label="Échelle d’évaluation">
+                @foreach (var serie in Model.Series)
+                {
+                    var (ton, icone) = serie.Nom.Trim().ToUpperInvariant() switch
+                    {
+                        "PHQ-9" => ("turquoise", "suivi"),
+                        "HAMILTON" => ("mauve", "echelle"),
+                        _ => ("indigo", "diagnostic")
+                    };
+                    <button type="button" data-id="@serie.Id" data-ton="@ton"
+                            aria-pressed="@(serie.Id == Model.EchelleId ? "true" : "false")">
+                        <svg aria-hidden="true"><use href="@(icones + "#" + icone)" /></svg>@serie.Nom
+                    </button>
+                }
+            </div>
+            <div class="ev-period" role="group" aria-label="Période précédant la dernière évaluation">
+                <button type="button" data-mois="1" aria-pressed="false">1 mois</button>
+                <button type="button" data-mois="2" aria-pressed="false">2 mois</button>
+                <button type="button" data-mois="0" aria-pressed="true">Tout</button>
+            </div>
+        </div>
+        <section class="sc-panel ev-panel" id="ev-panneau" hidden aria-label="Évolution des scores">
+            <div id="ev-vide" class="sc-empty" role="status" hidden>
+                <svg aria-hidden="true"><use href="@icones#echelle" /></svg>
+                <p></p>
+            </div>
+            <div id="ev-contenu">
+                <dl class="ev-metrics" aria-live="polite" aria-atomic="true">
+                    <div><dt>Dernier score</dt><dd><b id="ev-score"></b> <span id="ev-plage"></span></dd></div>
+                    <div><dt id="ev-depuis"></dt><dd id="ev-ecart"></dd></div>
+                    <div><dt>Évaluations</dt><dd id="ev-total"></dd></div>
+                </dl>
+                <div class="ev-heading">
+                    <h2 id="ev-titre"></h2>
+                    <span id="ev-dates"></span>
+                </div>
+                <div class="ev-plot" id="ev-trace"></div>
+                <p id="ev-unique" hidden>Une seule mesure sur cette période. Une deuxième mesure permettra de tracer la courbe.</p>
+                <div class="ev-selection">
+                    <div class="ev-switch" role="group" aria-label="Parcourir les évaluations">
+                        <button type="button" id="ev-prec" aria-label="Évaluation précédente">
+                            <svg aria-hidden="true"><use href="@icones#droite" /></svg>
+                        </button>
+                        <button type="button" id="ev-suiv" aria-label="Évaluation suivante">
+                            <svg aria-hidden="true"><use href="@icones#droite" /></svg>
+                        </button>
+                    </div>
+                    <div class="ev-reading" aria-live="polite" aria-atomic="true">
+                        <div>
+                            <strong id="ev-seance"></strong>
+                            <small id="ev-date"></small>
+                        </div>
+                        <strong id="ev-valeur"></strong>
+                    </div>
+                    <a class="ev-link" id="ev-lien">Voir la séance <span aria-hidden="true">→</span></a>
+                </div>
+            </div>
+        </section>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/evolution.js" asp-append-version="true"></script>
+}

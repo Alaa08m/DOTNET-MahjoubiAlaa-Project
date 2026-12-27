@@ -1,48 +1,43 @@
-﻿@model IEnumerable<MahjoubiAlaa_MVC.Entity.Specialite>
+﻿@model MahjoubiAlaa_MVC.ViewModels.ListeHorizon<MahjoubiAlaa_MVC.Entity.Specialite>
 @{
-    bool admin = User.IsInRole("Administrateur");
     ViewData["Title"] = "Spécialités";
 }
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Spécialités</h1>
-    @if (admin)
-    {
-        <a asp-action="Create" class="btn btn-primary">Ajouter une spécialité</a>
-    }
-</div>
-
-@if (TempData["Succes"] != null)
+@if (User.IsInRole("Administrateur"))
 {
-    <div class="alert alert-success">@TempData["Succes"]</div>
+    Layout = "_LayoutAdministration";
+    <partial name="_Administration" model="Model" />
+    return;
 }
-@if (TempData["Erreur"] != null)
+@{
+    Layout = "_LayoutPsychiatre";
+    var icones = Url.Content("~/images/horizon.svg");
+}
+<header class="hz-hero sc-head">
+    <partial name="_PaysageHorizon" />
+    <div>
+        <span class="sc-kicker">Référentiels</span>
+        <h1>Spécialités</h1>
+        <p>Domaines de pratique du cabinet</p>
+    </div>
+</header>
+<partial name="_RechercheHorizon" model="Model.Recherche" />
+@if (Model.Lignes.Count == 0)
 {
-    <div class="alert alert-danger">@TempData["Erreur"]</div>
+    <p class="sc-empty sc-panel">Aucun résultat pour cette sélection.</p>
 }
-
-<table class="table table-striped align-middle">
-    <thead>
-        <tr>
-            <th>Nom</th>
-            <th>Description</th>
-            @if (admin) { <th class="text-end">Actions</th> }
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
+else
+{
+    <div class="sc-grid">
+        @foreach (var s in Model.Lignes)
         {
-            <tr>
-                <td>@item.Nom</td>
-                <td>@item.Description</td>
-                @if (admin)
-                {
-                    <td class="text-end">
-                        <a asp-action="Edit" asp-route-id="@item.SpecialiteId" class="btn btn-sm btn-outline-primary">Modifier</a>
-                        <a asp-action="Delete" asp-route-id="@item.SpecialiteId" class="btn btn-sm btn-outline-danger">Supprimer</a>
-                    </td>
-                }
-            </tr>
+            <article class="sc-panel sc-doctor psy-ref">
+                <header>
+                    <span class="hz-avatar"><svg aria-hidden="true"><use href="@icones#specialites" /></svg></span>
+                    <h2>@s.Nom</h2>
+                    <small>@(string.IsNullOrWhiteSpace(s.Description) ? "Sans description" : s.Description)</small>
+                </header>
+            </article>
         }
-    </tbody>
-</table>
+    </div>
+}
+<partial name="_PaginationHorizon" model="Model.Pagination" />

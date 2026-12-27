@@ -1,0 +1,80 @@
+/* Pages d’erreur communes aux espaces du cabinet. */
+.hz-erreur {
+    max-width: 48rem;
+    margin: clamp(1rem, 7vh, 5rem) auto;
+    background: white;
+    border: 1px solid var(--hz-trait);
+    border-radius: var(--hz-rayon);
+    box-shadow: var(--hz-ombre);
+    overflow: hidden;
+}
+.hz-erreur .hz-hero {
+    min-height: clamp(9rem, 22vh, 13rem);
+    padding: 1.6rem clamp(1.4rem, 5vw, 3.3rem) 2.5rem;
+    border-radius: 0;
+}
+.hz-erreur-code {
+    color: var(--syn-indigo);
+    font-size: clamp(3.4rem, 7vw, 5.2rem);
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -.06em;
+}
+.hz-erreur-code span {
+    display: block;
+    font-size: .76rem;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    margin-bottom: .35rem;
+}
+.hz-erreur-texte { position: relative; padding: 0 clamp(1.4rem, 5vw, 3.3rem) 2.5rem; }
+.hz-erreur-icone {
+    display: inline-grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin: -2rem 0 1.15rem;
+    color: #126577;
+    background: #d5f5f6;
+    border: 4px solid white;
+    border-radius: 1.35rem;
+}
+.hz-erreur-icone svg { width: 2rem; height: 2rem; }
+.hz-erreur h1 { margin-bottom: .65rem; color: var(--syn-nuit); }
+.hz-erreur p { color: var(--hz-muted); max-width: 58ch; line-height: 1.65; }
+.hz-erreur .btn { display: inline-flex; align-items: center; gap: .6rem; margin-top: .5rem; }
+.hz-erreur .btn svg { width: 1.15rem; height: 1.15rem; }
+.hz-reference { font-size: .85rem; overflow-wrap: anywhere; }
+.hz-reference code { color: var(--syn-indigo); }
+
+/* Les erreurs restent lisibles au clavier, dans les fiches et les dialogues. */
+.horizon :is(.form-control, .form-select, .form-check-input).input-validation-error {
+    border-color: #c1465d;
+    background-color: #fffafb;
+}
+.horizon .input-validation-error:focus {
+    border-color: #ab2f46;
+    box-shadow: 0 0 0 .22rem #c1465d21;
+}
+.horizon .field-validation-error, .horizon .validation-summary-errors {
+    color: #9d253e !important;
+    font-size: .89rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.horizon .field-validation-error:not(:empty) { display: block; margin-top: .35rem; font-weight: 550; }
+.horizon .validation-summary-errors {
+    padding: .9rem 1.05rem;
+    background: #fff3f5;
+    border: 1px solid #f4c8d1;
+    border-radius: .9rem;
+    margin-bottom: 1rem;
+}
+.horizon .validation-summary-errors ul { margin: 0; padding-left: 1.15rem; }
+.horizon .validation-summary-valid, .horizon .field-validation-valid:empty { display: none; }
+.horizon :is(.input-validation-error, .validation-summary-errors) { scroll-margin-block: 6rem; }
+.horizon .form-label.hz-obligatoire::after {
+    content: " *";
+    color: var(--syn-indigo);
+    font-weight: 700;
+}

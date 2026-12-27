@@ -1,0 +1,43 @@
+@model MahjoubiAlaa_MVC.ViewModels.ListeHorizon<MahjoubiAlaa_MVC.Entity.Specialite>
+@{
+    var icones = Url.Content("~/images/horizon.svg");
+    var effectifs = ViewData["Effectifs"] as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+<header class="sc-head">
+    <div>
+        <span class="sc-kicker">Administration</span>
+        <h1>Spécialités</h1>
+        <p>Domaines de pratique du cabinet</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">+ Nouvelle spécialité</a>
+</header>
+<partial name="_RechercheHorizon" model="Model.Recherche" />
+@if (Model.Lignes.Count == 0)
+{
+    <p class="sc-empty sc-panel">Aucun résultat pour cette sélection.</p>
+}
+else
+{
+    <div class="sc-grid">
+        @foreach (var s in Model.Lignes)
+        {
+            var nombre = effectifs.GetValueOrDefault(s.SpecialiteId);
+            <article class="sc-panel sc-doctor ad-card">
+                <header>
+                    <span class="hz-avatar"><svg aria-hidden="true"><use href="@icones#specialites" /></svg></span>
+                    <h2>@s.Nom</h2>
+                    <small>@(string.IsNullOrWhiteSpace(s.Description) ? "Sans description" : s.Description)</small>
+                </header>
+                <div class="ad-card-meta">
+                    <span class="sc-tag @(nombre > 0 ? "ad-ok" : "ad-grey")">@(nombre > 0 ? "Attribuée" : "Non attribuée")</span>
+                    <span>@nombre @(nombre > 1 ? "psychiatres" : "psychiatre")</span>
+                </div>
+                <div class="sc-actions">
+                    <a asp-action="Edit" asp-route-id="@s.SpecialiteId" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    <a data-supprimer asp-action="Delete" asp-route-id="@s.SpecialiteId" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                </div>
+            </article>
+        }
+    </div>
+}
+<partial name="_PaginationHorizon" model="Model.Pagination" />

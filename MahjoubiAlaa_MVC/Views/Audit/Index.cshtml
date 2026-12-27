@@ -1,0 +1,114 @@
+@using MahjoubiAlaa_MVC.ViewModels
+@model ListeAudit
+@{
+    Layout = "_LayoutAdministration";
+    var icones = Url.Content("~/images/horizon.svg");
+    ViewData["Title"] = "Journal d’audit";
+    var f = Model.Filtre;
+    var debut = f.Debut?.ToString("yyyy-MM-dd");
+    var fin = f.Fin?.ToString("yyyy-MM-dd");
+}
+
+<header class="hz-hero sc-head">
+    <partial name="_PaysageHorizon" />
+    <div>
+        <span class="sc-kicker">Administration</span>
+        <h1>Journal d’audit</h1>
+        <p>Historique des actions sur les dossiers patients</p>
+    </div>
+</header>
+<div class="sc-panel">
+    <form asp-controller="Audit" asp-action="Index" method="get" class="ad-audit-form" role="search">
+        <div class="sc-tools">
+            <div class="sc-search">
+                <input name="recherche" type="search" class="form-control" maxlength="256" aria-label="Rechercher dans le journal"
+                       value="@f.Recherche" placeholder="Patient, dossier, compte, IP, rubrique ou action" />
+                <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+                <a asp-controller="Audit" asp-action="Index">Effacer</a>
+            </div>
+            <div class="sc-tabs" role="group" aria-label="Action" data-auto>
+                @foreach (var op in new[] { "", "Consultation", "Modification", "Création", "Archivage", "Restauration" })
+                {
+                    <input class="visually-hidden" type="radio" name="operation" id="op-@op" value="@op" checked="@((f.Operation ?? "") == op)" />
+                    <label for="op-@op">@(op == "" ? "Toutes" : op == "Consultation" ? "Lectures" : op + "s")</label>
+                }
+            </div>
+        </div>
+        <details class="ad-extra" open="@(!string.IsNullOrEmpty(f.Role) || !string.IsNullOrEmpty(f.Rubrique) || debut != null || fin != null)">
+            <summary>Rôle, rubrique et période</summary>
+            <div class="row g-2 align-items-end">
+                <div class="col-md-6 col-xl-3">
+                    <label class="form-label" for="role">Rôle</label>
+                    <select id="role" name="role" class="form-select">
+                        <option value="">Tous les rôles</option>
+                        @foreach (var role in new[] { RolesCabinet.Admin, RolesCabinet.Psy, RolesCabinet.Accueil })
+                        {
+                            <option value="@role" selected="@(f.Role == role)">@RolesCabinet.Libelle(role)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <label class="form-label" for="rubrique">Rubrique</label>
+                    <select id="rubrique" name="rubrique" class="form-select">
+                        <option value="">Toutes les rubriques</option>
+                        @foreach (var rubrique in Model.Rubriques)
+                        {
+                            <option value="@rubrique" selected="@(f.Rubrique == rubrique)">@rubrique</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <label for="debut" class="form-label">Du</label>
+                    <input id="debut" name="debut" type="date" class="form-control" value="@debut" />
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <label for="fin" class="form-label">Au (inclus)</label>
+                    <input id="fin" name="fin" type="date" class="form-control" value="@fin" />
+                </div>
+                <div class="col-12"><button class="btn btn-sm btn-primary">Appliquer les filtres</button></div>
+            </div>
+        </details>
+    </form>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    @if (ViewData.ModelState.IsValid)
+    {
+        <div class="sc-tools ad-summary">
+            <span class="sc-count">@Model.Total @(Model.Total == 1 ? "événement" : "événements")</span>
+            <small>Du plus récent au plus ancien · Heure locale du serveur</small>
+        </div>
+        @if (Model.Lignes.Count == 0)
+        {
+            <p class="sc-empty">Aucun événement à afficher pour cette sélection.</p>
+        }
+        else
+        {
+            <div class="ad-log">
+                @foreach (var groupe in Model.Lignes.GroupBy(l => l.Date.Date))
+                {
+                    <h2>@groupe.Key.ToString("dddd d MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</h2>
+                    foreach (var ligne in groupe)
+                    {
+                        var lecture = ligne.Action == "Consultation";
+                        <details>
+                            <summary>
+                                <span class="hz-avatar"><svg aria-hidden="true"><use href="@(icones + (lecture ? "#audit" : "#controle"))" /></svg></span>
+                                <span><strong>@ligne.Action</strong><small>@(ligne.Entite ?? "—")</small></span>
+                                <span>@(ligne.Compte ?? "—")<small>@(ligne.Role == null ? "—" : RolesCabinet.Libelle(ligne.Role))</small></span>
+                                <time datetime="@ligne.Date.ToString("s")">@ligne.Date.ToString("HH:mm:ss")</time>
+                                <svg aria-hidden="true"><use href="@icones#droite" /></svg>
+                            </summary>
+                            <div class="ad-audit-info">
+                                <span>Patient · @(ligne.PatientId.HasValue ? $"{ligne.Patient} #{ligne.PatientId}" : "—")</span>
+                                <span>Adresse IP · @(ligne.AdresseIp ?? "—")</span>
+                            </div>
+                        </details>
+                    }
+                }
+            </div>
+        }
+        @if (Model.Pages > 1)
+        {
+            <partial name="_PaginationHorizon" model="@(new MahjoubiAlaa_MVC.ViewModels.PaginationHorizon(f.Numero, Model.Pages))" />
+        }
+    }
+</div>

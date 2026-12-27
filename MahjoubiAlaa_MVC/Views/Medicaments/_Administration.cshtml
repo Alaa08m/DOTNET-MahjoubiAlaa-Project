@@ -1,0 +1,84 @@
+@model MahjoubiAlaa_MVC.ViewModels.CatalogueMedicaments
+@{
+    var icones = Url.Content("~/images/horizon.svg");
+    var admin = User.IsInRole("Administrateur");
+}
+<header class="hz-hero sc-head">
+    <partial name="_PaysageHorizon" />
+    <div>
+        <span class="sc-kicker">@(admin ? "Administration" : "Référentiels")</span>
+        <h1>Médicaments</h1>
+        <p>Catalogue du cabinet</p>
+    </div>
+    @if (admin)
+    {
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="0">+ Nouveau médicament</a>
+    }
+    else
+    {
+        <a class="btn btn-light" asp-controller="Consultations" asp-action="Index">Mes séances</a>
+    }
+</header>
+<div class="sc-panel">
+    <div class="sc-tools">
+        <form method="get" asp-action="Index" class="sc-search" role="search">
+            <input name="recherche" type="search" class="form-control" value="@Model.Recherche"
+                   aria-label="Rechercher un médicament" placeholder="Nom, classe thérapeutique, forme ou dosage" />
+            <button class="btn btn-outline-primary">Rechercher</button>
+            @if (!string.IsNullOrEmpty(Model.Recherche))
+            {
+                <a asp-action="Index">Effacer</a>
+            }
+        </form>
+        <span class="sc-count">@Model.Total @(Model.Total == 1 ? "médicament" : "médicaments")</span>
+    </div>
+    @if (Model.Total == 0)
+    {
+        <p class="sc-empty">Aucun médicament trouvé.</p>
+    }
+    else
+    {
+        <div class="sc-list @(admin ? "ad-meds" : "psy-catalogue")">
+            <div class="sc-row sc-labels" aria-hidden="true">
+                <span>Médicament</span><span>Forme</span><span>Dosage</span>
+                @if (admin) { <span>Actions</span> }
+            </div>
+            @foreach (var m in Model.Lignes)
+            {
+                <article class="sc-row">
+                    <div class="sc-name">
+                        <span class="hz-avatar"><svg aria-hidden="true"><use href="@icones#medicament" /></svg></span>
+                        <div><strong>@m.Nom</strong><small>@m.Classe</small></div>
+                    </div>
+                    <div>@(m.Forme ?? "—")</div>
+                    <div>@(m.Dosage ?? "—")</div>
+                    @if (admin)
+                    {
+                        <div class="sc-end">
+                            @if (m.Utilise)
+                            {
+                                <span class="sc-tag ad-grey">Déjà prescrit</span>
+                            }
+                            else
+                            {
+                                <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="post" asp-action="Delete" asp-route-id="@m.Id"
+                                      data-question="Supprimer ce médicament du catalogue ?" data-cible="@m.Nom @m.Dosage · @m.Forme" onsubmit="return confirm('Supprimer ce médicament du catalogue ?')">
+                                    <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </article>
+            }
+        </div>
+    }
+    @if (Model.Pages > 1)
+    {
+        <partial name="_PaginationHorizon" model="@(new MahjoubiAlaa_MVC.ViewModels.PaginationHorizon(Model.Page, Model.Pages))" />
+    }
+</div>
+@if (admin)
+{
+    <small>Pour modifier la forme ou le dosage d’un médicament déjà prescrit, ajoutez une nouvelle fiche afin de conserver les ordonnances existantes.</small>
+}

@@ -1,0 +1,122 @@
+@using MahjoubiAlaa_MVC.ViewModels
+@model ProfilViewModel
+@{
+    ViewData["Title"] = "Mon profil";
+    var icones = Url.Content("~/images/horizon.svg");
+    var psy = Model.Role == RolesCabinet.Psy;
+    var role = RolesCabinet.Libelle(Model.Role);
+    var onglets = new[] {
+        (Id: "coordonnees", Nom: "Coordonnées", Icone: "comptes"),
+        (Id: "activite", Nom: psy ? "Activité" : "Mes accès", Icone: psy ? "medecin" : "controle"),
+        (Id: "securite", Nom: "Sécurité", Icone: "bouclier")
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/profil.css" asp-append-version="true" />
+}
+<div class="pf-page">
+    <header class="hz-hero">
+        <partial name="_PaysageHorizon" />
+        <div><span>Mon compte</span><h1>Mon profil</h1></div>
+        <a asp-controller="Dashboard" asp-action="Index" aria-label="Retour à l’accueil" title="Retour à l’accueil">
+            <svg aria-hidden="true"><use href="@icones#fermer" /></svg>
+        </a>
+    </header>
+    @if (TempData["ProfilSucces"] is string message)
+    {
+        <div role="status" class="alert alert-success mb-0">@message</div>
+    }
+    <div class="pf-grille">
+        <div class="pf-carte">
+            <div class="pf-identite">
+                <div class="pf-portrait">
+                    <partial name="_AvatarProfil" model="Model.Nom" />
+                    <button type="button" data-bs-toggle="modal" data-bs-target="#avatar" aria-label="Changer mon avatar" title="Changer mon avatar">
+                        <svg aria-hidden="true"><use href="@icones#photo" /></svg>
+                    </button>
+                </div>
+                <div>
+                    <h2>@Model.Nom</h2>
+                    <p>@role @(Model.Praticien == null ? "" : "· " + Model.Praticien.Specialite.Nom)</p>
+                    <span class="pf-etat"><svg aria-hidden="true"><use href="@icones#bouclier" /></svg>Compte actif</span>
+                </div>
+            </div>
+            <div class="pf-menu nav" role="tablist" aria-label="Rubriques du profil">
+                @foreach (var item in onglets)
+                {
+                    var actif = Model.Onglet == item.Id;
+                    <button type="button" role="tab" id="tab-@item.Id" class="nav-link @(actif ? "active" : "")"
+                            data-bs-toggle="pill" data-bs-target="#fiche-@item.Id" aria-controls="fiche-@item.Id"
+                            aria-selected="@(actif ? "true" : "false")">
+                        <svg aria-hidden="true"><use href="@(icones + "#" + item.Icone)" /></svg>@item.Nom
+                    </button>
+                }
+            </div>
+            <form class="pf-sortie" asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit"><svg aria-hidden="true"><use href="@icones#sortie" /></svg>Déconnexion</button>
+            </form>
+        </div>
+        <div class="pf-carte tab-content">
+            @foreach (var item in onglets)
+            {
+                <section class="tab-pane fade @(Model.Onglet == item.Id ? "show active" : "")"
+                         id="fiche-@item.Id" role="tabpanel" aria-labelledby="tab-@item.Id">
+                    <h2><svg aria-hidden="true"><use href="@(icones + "#" + item.Icone)" /></svg>@item.Nom</h2>
+                    @if (item.Id == "coordonnees")
+                    {
+                        <dl>
+                            <div><dt>Nom</dt><dd>@Model.Nom</dd></div>
+                            <div><dt>Adresse e-mail</dt><dd>@Model.Email</dd></div>
+                            <div><dt>Téléphone professionnel</dt><dd>@(Model.Telephone ?? "Non renseigné")</dd></div>
+                        </dl>
+                        <footer><button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#contact">Modifier le profil</button></footer>
+                    }
+                    else if (item.Id == "activite")
+                    {
+                        <dl>
+                            @if (Model.Praticien is { } medecin)
+                            {
+                                <div><dt>Spécialité</dt><dd>@medecin.Specialite.Nom</dd></div>
+                                <div><dt>Horaires</dt><dd>@(medecin.Horaires ?? "Non renseignés")</dd></div>
+                                <div><dt>Tarif par séance</dt><dd>@medecin.TarifSeance.ToString("0.##") DH</dd></div>
+                            }
+                            else if (psy)
+                            {
+                                <div><dt>Activité au cabinet</dt><dd>Aucune fiche de psychiatre associée. Contactez l’administrateur.</dd></div>
+                            }
+                            else if (Model.Role == RolesCabinet.Accueil)
+                            {
+                                <div><dt>Planning</dt><dd>Gestion des rendez-vous du cabinet</dd></div>
+                                <div><dt>Patients</dt><dd>Gestion des dossiers administratifs</dd></div>
+                                <div><dt>Ordonnances</dt><dd>Consultation et impression</dd></div>
+                                <div><dt>Facturation</dt><dd>Factures et règlements</dd></div>
+                            }
+                            else
+                            {
+                                <div><dt>Administration</dt><dd>Gestion des comptes et des rôles</dd></div>
+                                <div><dt>Cabinet</dt><dd>Planning, patients, psychiatres et facturation</dd></div>
+                                <div><dt>Référentiels</dt><dd>Spécialités, diagnostics, échelles et médicaments</dd></div>
+                                <div><dt>Journal d’audit</dt><dd>Consultation des événements</dd></div>
+                            }
+                        </dl>
+                        <footer>Ces informations sont gérées par l’administration.</footer>
+                    }
+                    else
+                    {
+                        <dl>
+                            <div><dt>Identifiant de connexion</dt><dd>@Model.Email</dd></div>
+                            <div><dt>Rôle</dt><dd>@role</dd></div>
+                            <div><dt>Mot de passe</dt><dd>••••••••••</dd></div>
+                        </dl>
+                        <footer><button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#securite">Changer le mot de passe</button></footer>
+                    }
+                </section>
+            }
+        </div>
+    </div>
+</div>
+<partial name="_DialoguesProfil" model="Model" />
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/profil.js" asp-append-version="true"></script>
+}

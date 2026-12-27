@@ -43,7 +43,7 @@ public class OrdonnanceFormViewModel
 public record ChoixMedicament(int Id, string Libelle, string Classe);
 public record LigneOrdonnanceListe(int Id, DateTime Date, string Patient, string Praticien, int Nombre);
 public record ListeOrdonnances(List<LigneOrdonnanceListe> Lignes, int? PatientId, string? Recherche,
-    int Page, int Pages);
+    int Page, int Pages, int Total);
 public record OrdonnancesSeance(int ConsultationId, List<LigneOrdonnanceListe> Lignes);
 
 public record LigneOrdonnanceImpression(string Nom, string? Forme, string? Dosage,

@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MahjoubiAlaa_MVC.Services;
 
-public class FactureService(ApplicationDbContext db, UserManager<ApplicationUser> users)
+public class FactureService(ApplicationDbContext db, UserManager<ApplicationUser> users, AuditService audit)
 {
     private const int TaillePage = 15;
 
@@ -26,7 +26,7 @@ public class FactureService(ApplicationDbContext db, UserManager<ApplicationUser
         f => new ResumeFacture(f.FactureId, f.Date, f.Consultation.Date,
             f.Patient.Prenom + " " + f.Patient.Nom,
             f.Consultation.RendezVous.Psychiatre.Prenom + " " + f.Consultation.RendezVous.Psychiatre.Nom,
-            f.Montant, f.Remise, f.Total, f.Paiements.Sum(p => (decimal?)p.Montant) ?? 0m, f.Statut);
+            f.Montant, f.Remise, f.Total, f.Paiements.Sum(p => (decimal?)p.Montant) ?? 0m, f.Statut) { PatientId = f.PatientId };
 
     private IQueryable<Facture> Accessibles(ClaimsPrincipal user)
     {
@@ -55,10 +55,9 @@ public class FactureService(ApplicationDbContext db, UserManager<ApplicationUser
     {
         var patients = db.Patients.AsNoTracking();
         if (filtre.PatientId.HasValue) patients = patients.Where(p => p.PatientId == filtre.PatientId.Value);
-        var terme = filtre.Recherche?.Trim();
-        if (!string.IsNullOrEmpty(terme))
-            patients = patients.Where(p => (p.Prenom + " " + p.Nom).Contains(terme)
-                || (p.Nom + " " + p.Prenom).Contains(terme) || p.Cin.Contains(terme));
+        foreach (var mot in ListesHorizon.Mots(filtre.Recherche))
+            patients = patients.Where(p => EF.Functions.Collate(p.Prenom + " " + p.Nom + " " + p.Cin,
+                ListesHorizon.Collation).Contains(mot));
         return patients;
     }
 
@@ -82,11 +81,25 @@ public class FactureService(ApplicationDbContext db, UserManager<ApplicationUser
             int pages = Paginer(filtre, nombre);
             var seances = await query.OrderByDescending(c => c.Date).ThenByDescending(c => c.ConsultationId)
                 .Skip((filtre.Numero - 1) * TaillePage).Take(TaillePage).Select(Seance).ToListAsync();
+            if (filtre.PatientId.HasValue && seances.Count > 0)
+                await audit.LireAsync(filtre.PatientId.Value, "Facturation");
             return new JournalFactures(filtre, true, pages, nombre, [], seances);
         }
         else
         {
-            var query = Accessibles(user).Where(f => patients.Contains(f.PatientId));
+            var reference = filtre.Recherche?.Trim();
+            var query = Accessibles(user);
+            if (reference != null
+                && reference.StartsWith("FAC-", StringComparison.OrdinalIgnoreCase)
+                && int.TryParse(reference[4..], out var id))
+            {
+                query = query.Where(f => f.FactureId == id);
+                if (filtre.PatientId.HasValue) query = query.Where(f => f.PatientId == filtre.PatientId.Value);
+            }
+            else
+            {
+                query = query.Where(f => patients.Contains(f.PatientId));
+            }
             if (debut.HasValue) query = query.Where(f => f.Date >= debut.Value);
             if (borne.HasValue) query = query.Where(f => f.Date < borne.Value);
             if (!string.IsNullOrEmpty(filtre.Statut)) query = query.Where(f => f.Statut == filtre.Statut);
@@ -95,6 +108,8 @@ public class FactureService(ApplicationDbContext db, UserManager<ApplicationUser
             int pages = Paginer(filtre, nombre);
             var factures = await query.OrderByDescending(f => f.Date).ThenByDescending(f => f.FactureId)
                 .Skip((filtre.Numero - 1) * TaillePage).Take(TaillePage).Select(Resume).ToListAsync();
+            if (filtre.PatientId.HasValue && factures.Count > 0)
+                await audit.LireAsync(filtre.PatientId.Value, "Facturation");
             return new JournalFactures(filtre, false, pages, nombre, factures, []);
         }
     }
@@ -154,6 +169,7 @@ public class FactureService(ApplicationDbContext db, UserManager<ApplicationUser
             Statut = Statut(seance.Tarif - remise, 0m)
         };
         db.Factures.Add(facture);
+        audit.Ajouter(facture.PatientId, "Création", "Facture");
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         return (facture.FactureId, null);
@@ -180,6 +196,7 @@ public class FactureService(ApplicationDbContext db, UserManager<ApplicationUser
 
         db.Paiements.Add(new Paiement { FactureId = id, Date = DateTime.Now, Montant = montant, ModePaiement = mode });
         facture.Statut = Statut(facture.Total, verse + montant);
+        audit.Ajouter(facture.PatientId, "Création", "Paiement");
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         return null;

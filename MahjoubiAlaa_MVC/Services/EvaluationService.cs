@@ -1,6 +1,7 @@
 using MahjoubiAlaa_MVC.Data;
 using MahjoubiAlaa_MVC.Entity;
 using MahjoubiAlaa_MVC.ViewModels;
+using MahjoubiAlaa_MVC.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace MahjoubiAlaa_MVC.Services;
@@ -45,6 +46,33 @@ public class EvaluationService(ApplicationDbContext db)
     public IQueryable<Evaluation> Evaluations(string userId) =>
         db.Evaluations.AsNoTracking()
             .Where(e => e.Consultation.RendezVous.Psychiatre.UserId == userId);
+
+    public async Task<EvolutionScores?> EvolutionAsync(string userId, int patientId, int? echelleId)
+    {
+        var patient = await db.Patients.AsNoTracking()
+            .Where(p => p.PatientId == patientId && p.Psychiatre.UserId == userId)
+            .Select(p => p.Prenom + " " + p.Nom).SingleOrDefaultAsync();
+        if (patient == null) return null;
+
+        var catalogue = await db.Echelles.AsNoTracking().OrderBy(e => e.Nom).ThenBy(e => e.EchelleId)
+            .Select(e => new { e.EchelleId, e.Nom, e.ScoreMin, e.ScoreMax }).ToListAsync();
+
+        // Les points couvrent tout le suivi autorisé, indépendamment de la pagination de l’historique.
+        var mesures = await Evaluations(userId)
+            .Where(e => e.Consultation.RendezVous.PatientId == patientId
+                && e.Consultation.RendezVous.Patient.Psychiatre.UserId == userId)
+            .OrderBy(e => e.Date).ThenBy(e => e.EvaluationId)
+            .Select(e => new { e.EchelleId, e.ConsultationId, e.Date, e.Score,
+                e.Consultation.RendezVous.TypeSeance }).ToListAsync();
+        var parEchelle = mesures.ToLookup(e => e.EchelleId);
+        var series = catalogue.Select(e => new SerieEvolution(e.EchelleId, e.Nom, e.ScoreMin, e.ScoreMax,
+            parEchelle[e.EchelleId].Select(m => new PointEvolution(m.ConsultationId, m.Date,
+                m.Score, m.TypeSeance.Libelle())).ToList())).ToList();
+
+        if (!series.Any(s => s.Id == echelleId))
+            echelleId = mesures.LastOrDefault()?.EchelleId ?? series.FirstOrDefault()?.Id;
+        return new EvolutionScores(patientId, patient, echelleId, series);
+    }
 
     public static readonly System.Linq.Expressions.Expression<Func<Evaluation, LigneEvaluation>> Ligne =
         e => new LigneEvaluation(e.ConsultationId, e.Date, e.EchelleId,

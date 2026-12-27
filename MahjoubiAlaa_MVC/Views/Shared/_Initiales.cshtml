@@ -1,0 +1,6 @@
+@model string
+@{
+    var mots = Model.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initiales = string.Concat(mots.Take(2).Select(m => m[0])).ToUpperInvariant();
+}
+<span class="hz-avatar" aria-hidden="true">@initiales</span>

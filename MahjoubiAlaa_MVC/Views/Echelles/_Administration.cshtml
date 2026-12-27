@@ -1,0 +1,51 @@
+@model MahjoubiAlaa_MVC.ViewModels.ListeHorizon<MahjoubiAlaa_MVC.ViewModels.LigneEchelle>
+@{ var icones = Url.Content("~/images/horizon.svg"); }
+<header class="sc-head">
+    <div>
+        <span class="sc-kicker">Administration</span>
+        <h1>Échelles</h1>
+        <p>Outils d’évaluation du cabinet</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Edit" asp-route-id="0">+ Nouvelle échelle</a>
+</header>
+<partial name="_RechercheHorizon" model="Model.Recherche" />
+@if (Model.Lignes.Count == 0)
+{
+    <p class="sc-empty sc-panel">Aucun résultat pour cette sélection.</p>
+}
+else
+{
+    <div class="sc-grid">
+        @foreach (var e in Model.Lignes)
+        {
+            <article class="sc-panel sc-doctor ad-card">
+                <header>
+                    <span class="hz-avatar"><svg aria-hidden="true"><use href="@icones#echelle" /></svg></span>
+                    <h2>@e.Nom</h2>
+                    <small>@(string.IsNullOrWhiteSpace(e.Description) ? "Sans description" : e.Description)</small>
+                </header>
+                <div class="ad-card-meta">
+                    <span>Score minimum <strong>@e.Minimum</strong></span>
+                    <span>Maximum <strong>@e.Maximum</strong></span>
+                </div>
+                <div class="sc-actions">
+                    @if (e.Utilisee)
+                    {
+                        <span class="sc-tag ad-grey">Déjà utilisée</span>
+                        <a class="sc-link" asp-action="Edit" asp-route-id="0">Ajouter une version</a>
+                    }
+                    else
+                    {
+                        <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                        <form asp-action="Delete" asp-route-id="@e.Id" method="post"
+                              data-question="Supprimer cette échelle du catalogue ?" data-cible="@e.Nom" onsubmit="return confirm('Supprimer cette échelle du catalogue ?')">
+                            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        </form>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+    <small>Pour changer une échelle déjà utilisée, ajoutez une nouvelle version avec un nom distinct.</small>
+}
+<partial name="_PaginationHorizon" model="Model.Pagination" />

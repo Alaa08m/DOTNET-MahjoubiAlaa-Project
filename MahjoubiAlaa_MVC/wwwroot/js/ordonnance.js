@@ -9,8 +9,8 @@
         Array.from(lignes.children).forEach((bloc, index) => {
             bloc.querySelector('[data-numero]').textContent = index + 1;
             bloc.querySelector('[data-retirer]').disabled = lignes.childElementCount === 1;
-            bloc.querySelectorAll('label, input, select, [data-valmsg-for]').forEach(element => {
-                for (const attr of ['name', 'id', 'for', 'data-valmsg-for']) {
+            bloc.querySelectorAll('label, input, select, [data-valmsg-for], [id]').forEach(element => {
+                for (const attr of ['name', 'id', 'for', 'data-valmsg-for', 'aria-describedby']) {
                     const valeur = element.getAttribute(attr);
                     if (valeur) element.setAttribute(attr, valeur
                         .replace(/Lignes\[\d+\]/g, 'Lignes[' + index + ']')
@@ -18,6 +18,7 @@
                 }
             });
         });
+        lignes.dispatchEvent(new CustomEvent('lignes-modifiees', { bubbles: true }));
         ajouter.disabled = lignes.childElementCount >= modele.querySelector('select').options.length - 1;
     }
 

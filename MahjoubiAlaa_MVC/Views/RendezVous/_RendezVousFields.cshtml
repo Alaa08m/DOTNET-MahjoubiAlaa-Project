@@ -1,6 +1,12 @@
 ﻿@using MahjoubiAlaa_MVC.Models
 @model MahjoubiAlaa_MVC.ViewModels.RendezVousFormViewModel
 
+<input type="hidden" asp-for="DatePlanning" asp-format="{0:yyyy-MM-dd}" />
+<input type="hidden" asp-for="Praticien" />
+<input type="hidden" asp-for="Filtre" />
+
+<h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#patients" /></svg>Patient et psychiatre</h2>
+<div class="hf-pair">
 <div class="mb-3">
     <label asp-for="PatientId" class="form-label"></label>
     <select asp-for="PatientId" asp-items="ViewBag.Patients" class="form-select">
@@ -17,10 +23,14 @@
     <span asp-validation-for="PsychiatreId" class="text-danger"></span>
 </div>
 
+</div>
+<h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#planning" /></svg>Date et type de séance</h2>
 <div class="row">
     <div class="col-md-6 mb-3">
         <label asp-for="DateHeure" class="form-label"></label>
-        <input asp-for="DateHeure" class="form-control" />
+        <input asp-for="DateHeure" class="form-control" type="datetime-local"
+               min="@(Model.RendezVousId == 0 ? DateTime.Now.ToString("yyyy-MM-ddTHH:mm") : null)"
+               data-msg-min="Choisissez un créneau à venir." />
         <span asp-validation-for="DateHeure" class="text-danger"></span>
     </div>
     <div class="col-md-6 mb-3">
@@ -30,12 +40,16 @@
     </div>
 </div>
 
-<p class="text-muted small">
-    Durée selon le type : première consultation 60 min, psychothérapie 45 min, suivi 30 min, urgence 30 min.
-</p>
+<div class="hf-durations">
+    <span>Première consultation <strong>60 min</strong></span>
+    <span>Psychothérapie <strong>45 min</strong></span>
+    <span>Suivi <strong>30 min</strong></span>
+    <span>Urgence <strong>30 min</strong></span>
+</div>
 
 <div class="mb-3">
     <label asp-for="Motif" class="form-label"></label>
-    <input asp-for="Motif" class="form-control" />
+    <input asp-for="Motif" class="form-control" autocomplete="off" aria-describedby="motif-rdv-info" />
+    <div id="motif-rdv-info" class="form-text">Visible par le secrétariat, l’administration et le psychiatre du rendez-vous. Réservez les observations cliniques à la séance.</div>
     <span asp-validation-for="Motif" class="text-danger"></span>
 </div>

@@ -3,136 +3,32 @@
 @model MahjoubiAlaa_MVC.ViewModels.PlanningViewModel
 @{
     ViewData["Title"] = "Planning";
-    bool peutGerer = User.IsInRole("Administrateur") || User.IsInRole("Secretaire");
-    bool estPsychiatre = User.IsInRole("Psychiatre");
+    ViewData["PlanningSynapse"] = true;
+    var psy = User.IsInRole("Psychiatre");
+    var admin = User.IsInRole("Administrateur");
+    Layout = psy ? "_LayoutPsychiatre" : admin ? "_LayoutAdministration" : "_LayoutSecretariat";
+    var icones = Url.Content("~/images/horizon.svg");
+    var date = Model.Date.ToString("yyyy-MM-dd");
 }
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Planning du @Model.Date.ToString("dddd dd MMMM yyyy")</h1>
-    @if (peutGerer)
-    {
-        <a asp-action="Create" class="btn btn-primary">Ajouter un rendez-vous</a>
-    }
-</div>
-
-@if (TempData["Succes"] != null)
-{
-    <div class="alert alert-success">@TempData["Succes"]</div>
-}
-@if (TempData["Erreur"] != null)
-{
-    <div class="alert alert-danger">@TempData["Erreur"]</div>
-}
-
-<form asp-action="Index" method="get" class="row g-2 mb-3 align-items-end">
-    <div class="col-auto">
-        <label class="form-label mb-0" for="date">Date</label>
-        <input type="date" id="date" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" class="form-control" />
+<header class="hz-hero sc-head">
+    <partial name="_PaysageHorizon" />
+    <div>
+        <span class="sc-kicker">@(psy ? "Espace psychiatre" : admin ? "Administration" : "Secrétariat")</span>
+        <h1>@(psy ? "Mon planning" : "Planning")</h1>
     </div>
-    @if (!estPsychiatre)
-    {
-        <div class="col-md-3">
-            <label class="form-label mb-0" for="psychiatreId">Psychiatre</label>
-            <select id="psychiatreId" name="psychiatreId" asp-items="ViewBag.Psychiatres" class="form-select">
-                <option value="">Tous les psychiatres</option>
-            </select>
-        </div>
-    }
-    <div class="col-auto">
-        <button type="submit" class="btn btn-outline-primary">Afficher</button>
+    <div class="sw-actions">
+        @if (psy)
+        {
+            <a class="btn btn-light" asp-controller="Consultations" asp-action="Index">
+                <svg aria-hidden="true"><use href="@icones#seances" /></svg>Mes séances
+            </a>
+        }
+        else
+        {
+            <a asp-action="Create" asp-route-date="@date"
+               asp-route-praticien="@Model.PsychiatreId" asp-route-filtre="@Model.Filtre" class="btn btn-primary">+ Nouveau rendez-vous</a>
+        }
     </div>
-</form>
-
-<div class="mb-3">
-    <a asp-action="Index" asp-route-date="@Model.Date.AddDays(-1).ToString("yyyy-MM-dd")"
-       asp-route-psychiatreId="@Model.PsychiatreId" class="btn btn-sm btn-outline-secondary">&laquo; Jour précédent</a>
-    <a asp-action="Index" asp-route-psychiatreId="@Model.PsychiatreId"
-       class="btn btn-sm btn-outline-secondary">Aujourd'hui</a>
-    <a asp-action="Index" asp-route-date="@Model.Date.AddDays(1).ToString("yyyy-MM-dd")"
-       asp-route-psychiatreId="@Model.PsychiatreId" class="btn btn-sm btn-outline-secondary">Jour suivant &raquo;</a>
-</div>
-
-@if (!Model.RendezVous.Any())
-{
-    <div class="alert alert-info">Aucun rendez-vous ce jour.</div>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Horaire</th>
-                    <th>Patient</th>
-                    <th>Psychiatre</th>
-                    <th>Type</th>
-                    <th>Motif</th>
-                    <th>Statut</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var r in Model.RendezVous)
-                {
-                    string badge = r.Statut switch
-                    {
-                        StatutRendezVous.Planifie => "bg-secondary",
-                        StatutRendezVous.Confirme => "bg-primary",
-                        StatutRendezVous.Termine => "bg-success",
-                        StatutRendezVous.Annule => "bg-danger",
-                        _ => "bg-warning text-dark"
-                    };
-                    <tr>
-                        <td>@r.DateHeure.ToString("HH:mm") - @r.DateHeure.AddMinutes(r.DureeMinutes).ToString("HH:mm")</td>
-                        <td>@r.Patient.Nom @r.Patient.Prenom</td>
-                        <td>@r.Psychiatre.Prenom @r.Psychiatre.Nom</td>
-                        <td>@r.TypeSeance.Libelle()</td>
-                        <td>@r.Motif</td>
-                        <td><span class="badge @badge">@r.Statut.Libelle()</span></td>
-                        <td class="text-end">
-                            @{
-                                var suivants = RendezVousService.StatutsSuivants(r.Statut);
-                            }
-                            @if (suivants.Any() && !Model.AvecSeance.Contains(r.RendezVousId))
-                            {
-                                <form asp-action="ChangerStatut" method="post" class="d-inline">
-                                    <input type="hidden" name="id" value="@r.RendezVousId" />
-                                    @if (Model.PsychiatreId.HasValue)
-                                    {
-                                        <input type="hidden" name="psychiatreId" value="@Model.PsychiatreId" />
-                                    }
-                                    @foreach (var s in suivants)
-                                    {
-                                        string verbe = s switch
-                                        {
-                                            StatutRendezVous.Confirme => "Confirmer",
-                                            StatutRendezVous.Termine => "Terminer",
-                                            StatutRendezVous.Absent => "Absent",
-                                            StatutRendezVous.Annule => "Annuler",
-                                            _ => s.Libelle()
-                                        };
-                                        <button type="submit" name="statut" value="@s" class="btn btn-sm btn-outline-secondary">@verbe</button>
-                                    }
-                                </form>
-                            }
-                            @if (estPsychiatre && r.Statut != StatutRendezVous.Annule && r.Statut != StatutRendezVous.Absent)
-                            {
-                                <a asp-controller="Consultations" asp-action="Create" asp-route-rendezVousId="@r.RendezVousId"
-                                   class="btn btn-sm btn-primary">Séance</a>
-                            }
-                            @if (peutGerer && r.Statut == StatutRendezVous.Termine && Model.AvecSeance.Contains(r.RendezVousId))
-                            {
-                                <a asp-controller="Factures" asp-action="DepuisRendezVous" asp-route-id="@r.RendezVousId"
-                                   class="btn btn-sm btn-outline-primary">Facture</a>
-                            }
-                            @if (peutGerer && suivants.Any() && !Model.AvecSeance.Contains(r.RendezVousId))
-                            {
-                                <a asp-action="Edit" asp-route-id="@r.RendezVousId" class="btn btn-sm btn-outline-primary">Modifier</a>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
+</header>
+<partial name="_Semaine" model="Model" />
+<partial name="_Fiches" model="Model" />

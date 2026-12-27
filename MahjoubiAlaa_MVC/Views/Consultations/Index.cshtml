@@ -1,60 +1,56 @@
 ﻿@using MahjoubiAlaa_MVC.Models
-@model IEnumerable<MahjoubiAlaa_MVC.Entity.Consultation>
+@model MahjoubiAlaa_MVC.ViewModels.ListeHorizon<MahjoubiAlaa_MVC.ViewModels.SeanceListe>
 @{
-    ViewData["Title"] = "Séances";
+    Layout = "_LayoutPsychiatre";
+    ViewData["Title"] = "Mes séances";
+    var icones = Url.Content("~/images/horizon.svg");
+    var patientId = Model.Recherche.PatientId;
 }
-
-<h1 class="h3 mb-3">Mes séances</h1>
-
-@if (TempData["Succes"] != null)
-{
-    <div class="alert alert-success">@TempData["Succes"]</div>
-}
-@if (TempData["Erreur"] != null)
-{
-    <div class="alert alert-danger">@TempData["Erreur"]</div>
-}
-
-@if (!Model.Any())
-{
-    <div class="alert alert-info">Aucune séance enregistrée. Ouvre le planning et clique sur « Séance » à côté d'un rendez-vous.</div>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Patient</th>
-                    <th>Type</th>
-                    <th>Motif</th>
-                    <th>Risque</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var c in Model)
-                {
-                    string badge = c.NiveauRisque switch
-                    {
-                        NiveauRisque.Faible => "bg-success",
-                        NiveauRisque.Modere => "bg-warning text-dark",
-                        _ => "bg-danger"
-                    };
-                    <tr>
-                        <td>@c.Date.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td>@c.RendezVous.Patient.Nom @c.RendezVous.Patient.Prenom</td>
-                        <td>@c.RendezVous.TypeSeance.Libelle()</td>
-                        <td>@c.Motif</td>
-                        <td><span class="badge @badge">@c.NiveauRisque.Libelle()</span></td>
-                        <td class="text-end">
-                            <a asp-action="Details" asp-route-id="@c.ConsultationId" class="btn btn-sm btn-outline-secondary">Détail</a>
-                            <a asp-action="Edit" asp-route-id="@c.ConsultationId" class="btn btn-sm btn-outline-primary">Modifier</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+<header class="hz-hero sc-head">
+    <partial name="_PaysageHorizon" />
+    <div>
+        <span class="sc-kicker">Espace psychiatre</span>
+        <h1>Mes séances</h1>
+        <p>@(patientId.HasValue ? $"Historique du dossier #{patientId}" : "Historique des consultations")</p>
     </div>
-}
+    @if (patientId.HasValue)
+    {
+        <a class="btn btn-light" asp-action="Index">Tous les patients</a>
+    }
+    else
+    {
+        <a class="btn btn-light" asp-controller="RendezVous" asp-action="Index">Ouvrir le planning</a>
+    }
+</header>
+<section class="sc-panel">
+    <partial name="_RechercheHorizon" model="Model.Recherche" />
+    @if (Model.Lignes.Count == 0)
+    {
+        <p class="sc-empty">Aucun résultat pour cette sélection.</p>
+    }
+    else
+    {
+        <div class="sc-list ad-directory psy-sessions">
+            <div class="sc-row sc-labels" aria-hidden="true">
+                <span>Patient et date</span><span>Type et motif</span><span>Risque</span><span>Actions</span>
+            </div>
+            @foreach (var c in Model.Lignes)
+            {
+                var nom = c.Patient;
+                <article class="sc-row">
+                    <div class="sc-name">
+                        <partial name="_Initiales" model="nom" />
+                        <div><strong>@nom</strong><small>@c.Date.ToString("dd/MM/yyyy · HH:mm")</small></div>
+                    </div>
+                    <div>@c.Type.Libelle()<small>@c.Motif</small></div>
+                    <div><span class="sc-tag" data-tone="@c.Risque"><span class="visually-hidden">Risque </span>@c.Risque.Libelle()</span></div>
+                    <div class="sc-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@c.Id">Modifier</a>
+                        <a class="sc-link" asp-action="Details" asp-route-id="@c.Id">Détail <svg aria-hidden="true"><use href="@icones#droite" /></svg></a>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+    <partial name="_PaginationHorizon" model="Model.Pagination" />
+</section>

@@ -30,6 +30,11 @@
                             <td>@v.Score <small class="text-muted">(@v.Minimum à @v.Maximum)</small></td>
                             <td>@(v.Interpretation ?? "Non renseignée")</td>
                             <td class="text-end">
+                                @if (Model.EstReferent)
+                                {
+                                    <a asp-controller="Evaluations" asp-action="Evolution" asp-route-patientId="@Model.PatientId"
+                                       asp-route-echelleId="@v.EchelleId" class="btn btn-sm btn-outline-primary">Évolution</a>
+                                }
                                 <a asp-controller="Evaluations" asp-action="Saisie" asp-route-consultationId="@Model.ConsultationId"
                                    asp-route-echelleId="@v.EchelleId" class="btn btn-sm btn-outline-primary">Modifier</a>
                             </td>

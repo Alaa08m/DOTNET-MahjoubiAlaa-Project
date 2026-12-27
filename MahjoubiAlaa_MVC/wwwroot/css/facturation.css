@@ -1,6 +1,6 @@
 .facture-document {
     background: white;
-    color: #163743;
+    color: var(--syn-nuit);
     padding: clamp(1rem, 3vw, 2.5rem);
     border: 1px solid #d8e2e6;
     border-radius: .65rem;
@@ -15,7 +15,6 @@
     gap: .75rem;
 }
 .facture-entete { padding-bottom: 1.2rem; border-bottom: 2px solid currentColor; }
-.facture-surtitre { font-size: .8rem; letter-spacing: .07em; text-transform: uppercase; margin-bottom: .3rem; }
 .facture-calcul {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -26,8 +25,8 @@
 .facture-calcul dt { font-weight: 400; }
 .facture-calcul dd { text-align: right; margin: 0; }
 .facture-solde {
-    background: #e7f4f2;
-    color: #115752;
+    background: var(--syn-brume);
+    color: var(--syn-indigo);
     border-radius: .4rem;
     padding: .9rem 1rem;
     font-size: 1.15rem;

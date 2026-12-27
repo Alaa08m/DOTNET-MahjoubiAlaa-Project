@@ -1,0 +1,49 @@
+/* Barre de recherche, listes et fiches Horizon */
+.sc-panel > .hr-tools { border:0; box-shadow:none; }
+.sc-tools .sc-search { min-width:0; }
+.sc-module .sc-search input[type="search"] {
+    padding-left:2.55rem;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c6c90' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-size:1.08rem; background-position:left .9rem center; background-repeat:no-repeat;
+}
+.sc-module .sc-search select { min-width:0; text-overflow:ellipsis; }
+.hr-tools .sc-link { padding:.5rem; }
+.hr-pages {
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.75rem;
+    padding:.9rem var(--sc-pad,1.3rem); font-size:.85rem; font-weight:600;
+    color:var(--hz-muted); font-variant-numeric:tabular-nums; container-type:inline-size;
+}
+:is(.sc-panel,.dp-list) > .hr-pages { border-top:1px solid var(--hz-trait); }
+.sc-module > .hr-pages {
+    background:white; border:1px solid #e7ebf6; border-radius:var(--hz-rayon); box-shadow:var(--hz-ombre);
+}
+.hr-total { margin-right:auto; }
+.hr-links { display:flex; align-items:center; justify-content:center; gap:.28rem; flex-wrap:wrap; }
+.hr-links a,.hr-links .hr-current,.hr-compact {
+    display:inline-flex; align-items:center; justify-content:center; min-width:2.3rem;
+    min-height:2.3rem; gap:.47rem; padding:.25rem .6rem; border-radius:.75rem;
+    text-decoration:none; color:var(--syn-indigo);
+}
+.hr-links a[rel] { background:#f2f5fe; padding-inline:.85rem; }
+.hr-links a[rel] span[aria-hidden] { font-size:1.33rem; line-height:1; }
+.hr-links a:hover { color:var(--syn-indigo); background:#e8edff; }
+.hr-links a:focus-visible { outline:3px solid #488eae; outline-offset:1px; }
+.hr-links .hr-current,.hr-compact {
+    background:var(--syn-indigo); color:white; box-shadow:0 3px 8px #414eaf26;
+}
+.hr-compact { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+    .hr-links a { transition:background .18s,transform .18s; }
+    .hr-links a:hover { transform:translateY(-1px); }
+}
+@container (max-width:42rem) {
+    .hr-total { flex-basis:100%; text-align:center; }
+    .hr-links .hr-word { display:none; }
+}
+@container (max-width:28rem) {
+    .hr-links .hr-number,.hr-links .hr-current,.hr-links .hr-edge { display:none; }
+    .hr-links .hr-compact { display:inline-flex; }
+}
+@media (max-width:575px) {
+    .hr-tools .btn { flex-grow:1; }
+}

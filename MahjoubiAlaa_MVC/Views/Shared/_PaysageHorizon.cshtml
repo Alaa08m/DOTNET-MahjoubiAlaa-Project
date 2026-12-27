@@ -1,0 +1,37 @@
+@{ var prefixePaysage = $"sy-{Guid.NewGuid():N}"; }
+<svg class="hz-land" viewBox="0 0 760 180" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+   <linearGradient id="@(prefixePaysage)-sky" x2="0" y2="1"><stop stop-color="#b6c9fc"/><stop offset=".55" stop-color="#eaeaff"/><stop offset="1" stop-color="#dce6ff"/></linearGradient>
+   <linearGradient id="@(prefixePaysage)-hill"><stop stop-color="#9caeec"/><stop offset=".6" stop-color="#667ad5"/><stop offset="1" stop-color="#3e499e"/></linearGradient>
+   <linearGradient id="@(prefixePaysage)-water" x2=".8" y2=".3"><stop stop-color="#647cc7"/><stop offset=".62" stop-color="#cbecfc"/><stop offset="1" stop-color="#78cedd"/></linearGradient>
+   <radialGradient id="@(prefixePaysage)-sun"><stop stop-color="#fffffc"/><stop offset=".56" stop-color="#fff9f2"/><stop offset=".57" stop-color="#ffffff6b"/><stop offset="1" stop-color="#ffffff00"/></radialGradient>
+   <g id="@(prefixePaysage)-tree"><path fill="#253679" d="M0 0Q-15 0 0-56Q15 0 0 0"/><path fill="#172d61" d="M0 0L0-56Q14 0 0 0"/><path stroke="#24386e" stroke-width="1.5" d="M0-9V6"/></g>
+  </defs>
+  <path fill="url(#@(prefixePaysage)-sky)" d="M0 0h760v180H0z"/>
+  <g class="sun"><circle cx="568" cy="68" r="56" fill="url(#@(prefixePaysage)-sun)"/></g>
+  <g class="birds" stroke="#3c5397" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M481 40q6-1 9 5 2-6 9-8M514 27q5 0 7 4 1-5 6-6M508 55q4-1 7 3 2-4 7-6"/></g>
+  <g class="hill1">
+   <path fill="#abb8f1" d="M232 98Q319 43 411 78T553 86C601 64 622 77 671 51Q721 22 780 41V181H230Z"/>
+   <path fill="#8697df" d="M248 85Q381 52 448 96T618 94Q722 43 789 58V181H230Z"/>
+   <path fill="url(#@(prefixePaysage)-hill)" d="M407 103Q568 118 632 87T784 61V183H272Z"/>
+  </g>
+  <path fill="url(#@(prefixePaysage)-water)" d="M180 114H780V188H180Z"/>
+  <g stroke-linecap="round" stroke="#fffc" fill="none" class="ripples"><path d="M543 117h45M555 121h48M534 127h40M561 131h19M536 138h47M575 143h13M477 148h26M628 128h32M462 123h30M599 151h25M547 155h15M505 134h16"/></g>
+  <g class="hill2">
+   <path fill="#5166b3" d="M160 81Q315 55 378 92T524 121Q475 134 370 129L174 139Z"/>
+   <path fill="#384999" d="M200 100Q333 61 424 129L503 148H230Z"/>
+   <path fill="#344a91" d="M775 88C702 89 690 116 620 117L775 122Z"/>
+   <path fill="#243971" d="M775 95Q683 93 636 117L775 116Z"/>
+  </g>
+  <g class="hill3">
+   <path fill="#3a56a6" d="M770 118C703 121 654 136 628 151Q581 172 475 182H773Z"/>
+   <path fill="#22316b" d="M774 126Q696 130 640 154T540 183H780Z"/>
+   <g transform="translate(686 133) scale(1.3)"><use href="#@(prefixePaysage)-tree"/></g>
+   <g transform="translate(666 139) scale(.9)"><use href="#@(prefixePaysage)-tree"/></g>
+   <g transform="translate(710 128) scale(1.7)"><use href="#@(prefixePaysage)-tree"/></g>
+   <path fill="#20316d" d="M759 131Q683 128 638 162Q734 153 784 174V116Z"/>
+   <path fill="#253677" d="M128 155Q340 47 542 183H124Z"/>
+   <path fill="#354993" d="M142 132Q361 74 459 185H142Z"/>
+   <path fill="#64b8cf" d="M690 179Q738 144 777 162V181Z"/>
+  </g>
+ </svg>

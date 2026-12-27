@@ -1,0 +1,52 @@
+@model SuiviPrioritaire
+@{
+    Layout = "_LayoutPsychiatre";
+    ViewData["Title"] = "Suivi prioritaire";
+}
+<header class="hz-hero sc-head">
+    <partial name="_PaysageHorizon" />
+    <div>
+        <span class="sc-kicker">Espace psychiatre</span>
+        <h1>Suivi prioritaire</h1>
+        <p>Patients actifs avec un risque élevé à la dernière séance</p>
+    </div>
+    <a asp-controller="Patients" asp-action="Index" class="btn btn-light">Mes patients</a>
+</header>
+<section class="sc-panel">
+    <div class="sc-tools">
+        <form role="search" method="get" asp-action="Suivi" class="sc-search">
+            <input class="form-control" type="search" name="recherche" value="@Model.Recherche" placeholder="Nom, prénom ou n° de dossier" aria-label="Rechercher dans le suivi" />
+            <button class="btn btn-outline-primary">Rechercher</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Recherche))
+            {
+                <a asp-action="Suivi">Effacer</a>
+            }
+        </form>
+        <span class="sc-count">@Model.Nombre @(Model.Nombre == 1 ? "patient" : "patients")</span>
+    </div>
+    @if (Model.Nombre == 0)
+    {
+        <p class="sc-empty">@(string.IsNullOrWhiteSpace(Model.Recherche) ? "Aucun patient en suivi prioritaire." : "Aucun résultat pour ce nom.")</p>
+    }
+    else
+    {
+        <div class="sc-list sc-patients">
+            <div class="sc-row sc-labels" aria-hidden="true">
+                <span>Patient</span><span>Dernière séance</span><span>Risque</span><span></span>
+            </div>
+            @foreach (var p in Model.Patients)
+            {
+                <a class="sc-row sc-patient" asp-controller="Patients" asp-action="Details" asp-route-id="@p.Id">
+                    <span class="sc-name"><partial name="_Initiales" model="p.Nom" /><span><strong>@p.Nom</strong><small>Dossier #@p.Id</small></span></span>
+                    <span><span class="visually-hidden">Dernière séance </span>@p.DerniereSeance.ToString("dd/MM/yyyy")</span>
+                    <span><span class="sc-tag" data-tone="Eleve">Risque élevé</span></span>
+                    <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#droite" /></svg>
+                </a>
+            }
+        </div>
+    }
+    @if (Model.Pages > 1)
+    {
+        <partial name="_PaginationHorizon" model="@(new MahjoubiAlaa_MVC.ViewModels.PaginationHorizon(Model.Page, Model.Pages, Parametre: "pageSuivi"))" />
+    }
+</section>

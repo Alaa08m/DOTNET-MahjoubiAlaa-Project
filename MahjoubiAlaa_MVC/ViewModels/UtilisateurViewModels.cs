@@ -37,11 +37,12 @@ public class UtilisateurFormViewModel
     public string? NomComplet { get; set; }
 
     [Required(ErrorMessage = "Saisissez une adresse e-mail.")]
-    [StringLength(256), EmailAddress(ErrorMessage = "Adresse e-mail invalide.")]
+    [StringLength(256, ErrorMessage = "Limitez ce champ à 256 caractères."), EmailAddress(ErrorMessage = "Adresse e-mail invalide.")]
     [Display(Name = "Adresse e-mail")]
     public string Email { get; set; } = "";
 
     [DataType(DataType.Password), Display(Name = "Mot de passe")]
+    [RegularExpression(ReglesFormulaires.MotDePasse, ErrorMessage = ReglesFormulaires.AideMotDePasse)]
     [StringLength(100, MinimumLength = 8, ErrorMessage = "Utilisez entre 8 et 100 caractères.")]
     public string? MotDePasse { get; set; }
 
@@ -49,13 +50,13 @@ public class UtilisateurFormViewModel
     [Compare(nameof(MotDePasse), ErrorMessage = "Les mots de passe doivent être identiques.")]
     public string? Confirmation { get; set; }
 
-    [StringLength(100)] public string? Nom { get; set; }
-    [Display(Name = "Prénom"), StringLength(100)] public string? Prenom { get; set; }
+    [StringLength(100, ErrorMessage = "Limitez ce champ à 100 caractères.")] public string? Nom { get; set; }
+    [Display(Name = "Prénom"), StringLength(100, ErrorMessage = "Limitez ce champ à 100 caractères.")] public string? Prenom { get; set; }
     [Display(Name = "Spécialité")] public int? SpecialiteId { get; set; }
-    [Display(Name = "Tarif de séance (DH)"), StringLength(12)] public string? Tarif { get; set; }
-    [Display(Name = "Téléphone"), Phone(ErrorMessage = "Numéro de téléphone invalide."), StringLength(20)]
+    [Display(Name = "Tarif de séance (DH)"), StringLength(12, ErrorMessage = "Limitez ce champ à 12 caractères.")] public string? Tarif { get; set; }
+    [Display(Name = "Téléphone"), DataType(DataType.PhoneNumber), RegularExpression(ReglesFormulaires.Telephone, ErrorMessage = ReglesFormulaires.AideTelephone), StringLength(20, ErrorMessage = "Limitez ce champ à 20 caractères.")]
     public string? Telephone { get; set; }
-    [StringLength(300)] public string? Horaires { get; set; }
+    [StringLength(300, ErrorMessage = "Limitez ce champ à 300 caractères.")] public string? Horaires { get; set; }
     public bool RetirerFiche { get; set; }
 }
 

@@ -1,0 +1,151 @@
+@using MahjoubiAlaa_MVC.Services
+@model MahjoubiAlaa_MVC.ViewModels.PlanningViewModel
+@{
+    var fr = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+    var icones = Url.Content("~/images/horizon.svg");
+    var psy = User.IsInRole("Psychiatre");
+    var grille = Model.Grille;
+    var lundi = Model.Lundi;
+    var dernier = Model.FinSemaineExclusive.AddDays(-1);
+    var format = lundi.Year != dernier.Year ? "d MMMM yyyy" : lundi.Month != dernier.Month ? "d MMMM" : "d";
+    string Iso(DateTime jour) => jour.ToString("yyyy-MM-dd", fr);
+    string Heure(int minutes) => $"{minutes / 60:00}:{minutes % 60:00}";
+}
+<section class="sc-panel sw-week" aria-labelledby="periode-planning">
+    <header class="sc-tools">
+        <div class="sw-range">
+            <nav class="sc-dates" aria-label="Changer de semaine">
+                @if (lundi > DateTime.MinValue)
+                {
+                    <a asp-action="Index" asp-route-date="@Iso(Model.Date.AddDays(-7))"
+                       asp-route-psychiatreId="@Model.PsychiatreId" asp-route-filtre="@Model.Filtre"
+                       aria-label="Semaine précédente" title="Semaine précédente">
+                        <svg aria-hidden="true"><use href="@icones#droite" /></svg>
+                    </a>
+                }
+                <a asp-action="Index" asp-route-psychiatreId="@Model.PsychiatreId"
+                   asp-route-filtre="@Model.Filtre">Aujourd’hui</a>
+                @if (Model.FinSemaineExclusive < DateTime.MaxValue.Date)
+                {
+                    var prochaine = Model.Date.AddDays(Math.Min(7, (DateTime.MaxValue.Date - Model.Date).Days - 1));
+                    <a asp-action="Index" asp-route-date="@Iso(prochaine)"
+                       asp-route-psychiatreId="@Model.PsychiatreId" asp-route-filtre="@Model.Filtre"
+                       aria-label="Semaine suivante" title="Semaine suivante">
+                        <svg aria-hidden="true"><use href="@icones#droite" /></svg>
+                    </a>
+                }
+            </nav>
+            <h2 id="periode-planning">@lundi.ToString(format, fr) – @dernier.ToString("d MMMM yyyy", fr)</h2>
+        </div>
+        <form method="get" asp-action="Index" class="sc-search">
+            <input class="form-control" type="date" name="date" value="@Iso(Model.Date)" required
+                   min="0001-01-01" max="9999-12-30" aria-label="Choisir une date de la semaine" />
+            @if (!psy)
+            {
+                <select name="psychiatreId" asp-items="ViewBag.Psychiatres" class="form-select" aria-label="Psychiatre">
+                    <option value="">Tous les psychiatres</option>
+                </select>
+            }
+            <select name="filtre" class="form-select" aria-label="Statut du rendez-vous">
+                <option value="">Tous les statuts</option>
+                @foreach (var statut in Enum.GetValues<StatutRendezVous>())
+                {
+                    <option value="@statut" selected="@(statut == Model.Filtre)">@statut.Libelle()</option>
+                }
+            </select>
+            <button class="btn btn-outline-primary" type="submit">Afficher</button>
+        </form>
+    </header>
+    <div class="sw-key">
+        <span class="sc-count" role="status">@Model.RendezVous.Count rendez-vous</span>
+        @foreach (var type in Enum.GetValues<TypeSeance>())
+        {
+            <span data-type="@type">@type.Libelle()</span>
+        }
+        @if (Model.Filtre.HasValue || Model.PsychiatreId.HasValue)
+        {
+            <a class="sc-link" asp-action="Index" asp-route-date="@Iso(Model.Date)">Effacer les filtres</a>
+        }
+        @if (Model.CreationPossible && grille.Jours.Any(j => j.Departs.Count > 0))
+        {
+            <span class="sw-hint"><b aria-hidden="true">+</b> Sélectionnez un créneau libre pour ajouter un rendez-vous.</span>
+        }
+    </div>
+    @if (!Model.RendezVous.Any())
+    {
+        <p class="sw-empty">@(Model.Filtre.HasValue || Model.PsychiatreId.HasValue
+            ? "Aucun rendez-vous cette semaine avec ces filtres." : "Aucun rendez-vous cette semaine.")</p>
+    }
+    <div class="sw-scroll" role="region" aria-label="Grille horaire de la semaine" tabindex="0">
+        <div class="sw-grid" style="--hours:@(grille.HeureFin - grille.HeureDebut)">
+            <div class="sw-axis" aria-hidden="true">
+                <div class="sw-heading"><svg><use href="@icones#heure" /></svg></div>
+                @for (int h = grille.HeureDebut; h < grille.HeureFin; h++)
+                {
+                    <span>@Heure(h * 60)</span>
+                }
+            </div>
+            @foreach (var jour in grille.Jours)
+            {
+                var titre = jour.Date.ToString("dddd d MMMM yyyy", fr);
+                var aujourdHui = jour.Date == DateTime.Today;
+                <div class="sw-day @(aujourdHui ? "sw-today" : "") @(jour.Date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? "sw-rest" : "")"
+                     style="--cols:@jour.Colonnes">
+                    <div class="sw-heading" title="@titre" aria-current="@(aujourdHui ? "date" : null)">
+                        <span>@jour.Date.ToString("ddd", fr).TrimEnd('.')</span>
+                        <b>@jour.Date.Day</b>
+                        @if (aujourdHui) { <span class="visually-hidden">Aujourd’hui</span> }
+                    </div>
+                    <div class="sw-track">
+                        @foreach (var plage in jour.Masques)
+                        {
+                            <span class="sw-busy" title="Horaire occupé · Rendez-vous masqué par le filtre"
+                                  style="--start:@(plage.Debut - grille.HeureDebut * 60);--duration:@(plage.Fin - plage.Debut)"></span>
+                        }
+                        @if (jour.Creneaux.Count == 0)
+                        {
+                            <small class="sw-none">@(Model.Filtre.HasValue ? "Aucun rendez-vous avec ce statut" : "Aucun rendez-vous")</small>
+                        }
+                        @foreach (var c in jour.Creneaux)
+                        {
+                            var r = c.RendezVous;
+                            var nom = r.Patient;
+                            var medecin = $"Dr {r.Psychiatre}";
+                            var horaire = $"{Heure(c.Debut)} – {Heure(c.Fin)}";
+                            var details = $"{titre}, {horaire} · {nom} · {r.TypeSeance.Libelle()} · {medecin} · {r.Statut.Libelle()}";
+                            var duree = c.Fin - c.Debut;
+                            <button type="button" class="sw-slot @(duree < 45 ? "sw-short" : "")"
+                                    data-type="@r.TypeSeance" data-status="@r.Statut" data-fiche="rdv-@r.RendezVousId"
+                                    aria-haspopup="dialog" aria-label="@details" title="@details"
+                                    style="--start:@(c.Debut - grille.HeureDebut * 60);--duration:@duree;--lane:@c.Colonne;--lanes:@c.LargeurGroupe">
+                                <span class="sw-time">@Heure(c.Debut)<span> – @Heure(c.Fin)</span></span>
+                                <strong>@nom</strong>
+                                @if (!psy)
+                                {
+                                    <span class="sw-doctor">@medecin</span>
+                                }
+                                <span class="sw-state">@r.TypeSeance.Libelle() · @r.Statut.Libelle()</span>
+                            </button>
+                        }
+                        @if (Model.CreationPossible && jour.Departs.Count > 0)
+                        {
+                            <div class="sw-choices" role="group" aria-label="Créneaux libres du @titre">
+                                @foreach (var libre in jour.Departs)
+                                {
+                                    var heure = Heure(libre.Debut);
+                                    var action = $"Ajouter un rendez-vous le {titre} à {heure}";
+                                    <a class="sw-free" asp-action="Create" asp-route-date="@Iso(jour.Date)"
+                                       asp-route-minute="@libre.Debut" asp-route-praticien="@Model.PsychiatreId"
+                                       asp-route-filtre="@Model.Filtre" aria-label="@action" title="@action"
+                                       style="--start:@(libre.Debut - grille.HeureDebut * 60);--duration:@(libre.Fin - libre.Debut)">
+                                        <span aria-hidden="true">+ @heure</span>
+                                    </a>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

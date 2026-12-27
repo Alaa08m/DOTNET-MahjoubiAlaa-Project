@@ -1,22 +1,18 @@
 ﻿@model MahjoubiAlaa_MVC.ViewModels.PatientFormViewModel
 @{
+    Layout = "_LayoutFiche";
     ViewData["Title"] = "Ajouter un patient";
 }
+<form asp-action="Create" method="post" class="hf-form">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-<h1 class="h3 mb-3">Ajouter un patient</h1>
+    <partial name="_PatientFields" model="Model" />
 
-<div class="row">
-    <div class="col-md-8">
-        <form asp-action="Create" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <partial name="_PatientFields" model="Model" />
-
-            <button type="submit" class="btn btn-primary">Enregistrer</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
-        </form>
+    <div class="hf-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
     </div>
-</div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

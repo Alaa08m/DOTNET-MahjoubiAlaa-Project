@@ -1,6 +1,7 @@
 ﻿@using MahjoubiAlaa_MVC.Models
 @model MahjoubiAlaa_MVC.ViewModels.ConsultationFormViewModel
 
+<h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#seances" /></svg>Déroulement de la séance</h2>
 <div class="mb-3">
     <label asp-for="Motif" class="form-label"></label>
     <input asp-for="Motif" class="form-control" />
@@ -9,10 +10,11 @@
 
 <div class="mb-3">
     <label asp-for="Observations" class="form-label"></label>
-    <textarea asp-for="Observations" class="form-control" rows="5"></textarea>
+    <textarea autocomplete="off" spellcheck="false" asp-for="Observations" class="form-control" rows="5"></textarea>
     <span asp-validation-for="Observations" class="text-danger"></span>
 </div>
 
+<h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#suivi" /></svg>Évaluation et suivi</h2>
 <div class="row">
     <div class="col-md-6 mb-3">
         <label asp-for="Humeur" class="form-label"></label>
@@ -28,13 +30,14 @@
 
 <div class="mb-3">
     <label asp-for="PlanSuite" class="form-label"></label>
-    <textarea asp-for="PlanSuite" class="form-control" rows="3"></textarea>
+    <textarea autocomplete="off" spellcheck="false" asp-for="PlanSuite" class="form-control" rows="3"></textarea>
     <span asp-validation-for="PlanSuite" class="text-danger"></span>
 </div>
 
-<div class="mb-3">
-    <label asp-for="NotesPrivees" class="form-label"></label>
-    <textarea asp-for="NotesPrivees" class="form-control" rows="3"></textarea>
-    <div class="form-text">Visibles uniquement par vous.</div>
+<details class="hf-private d-print-none">
+    <summary class="fw-semibold">Mes notes privées</summary>
+    <label asp-for="NotesPrivees" class="visually-hidden"></label>
+    <textarea autocomplete="off" spellcheck="false" asp-for="NotesPrivees" class="form-control" rows="3"></textarea>
+    <div class="form-text">Visibles uniquement par vous. Ce champ est exclu de l’impression.</div>
     <span asp-validation-for="NotesPrivees" class="text-danger"></span>
-</div>
+</details>

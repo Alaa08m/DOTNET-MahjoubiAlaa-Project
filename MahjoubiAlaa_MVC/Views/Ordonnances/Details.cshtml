@@ -1,5 +1,8 @@
 @model MahjoubiAlaa_MVC.ViewModels.OrdonnanceImpression
 @{
+    Layout = "_LayoutFiche";
+    ViewData["FicheLarge"] = true;
+    ViewData["ContexteFiche"] = $"{Model.Patient} · {Model.Date:dd/MM/yyyy}";
     ViewData["Title"] = $"Ordonnance n° {Model.Id}";
 }
 <link rel="stylesheet" href="~/css/ordonnance.css" asp-append-version="true" />
@@ -7,18 +10,23 @@
 {
     <div class="alert alert-success d-print-none">@TempData["Succes"]</div>
 }
-<div class="d-flex flex-wrap gap-2 mb-3 d-print-none">
-    <button type="button" class="btn btn-primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+@section ResumeFiche {
+    <div><dt>Prescripteur</dt><dd>Dr @Model.Praticien</dd></div>
+    <div><dt>Spécialité</dt><dd>@Model.Specialite</dd></div>
+    <div><dt>Lignes prescrites</dt><dd>@Model.Lignes.Count</dd></div>
+}
+@section ActionsFiche {
     @if (User.IsInRole("Psychiatre"))
     {
-        <a class="btn btn-outline-primary" asp-action="Rediger" asp-route-id="@Model.Id"
-           asp-route-consultationId="@Model.ConsultationId">Modifier</a>
         <a class="btn btn-outline-secondary" asp-controller="Consultations" asp-action="Details"
            asp-route-id="@Model.ConsultationId">Retour à la séance</a>
+        <a class="btn btn-outline-primary" asp-action="Rediger" asp-route-id="@Model.Id"
+           asp-route-consultationId="@Model.ConsultationId">Modifier l’ordonnance</a>
     }
-    <a class="btn btn-outline-secondary" asp-action="Index">Liste des ordonnances</a>
-</div>
-<article class="ordonnance">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Imprimer / PDF</button>
+}
+<article class="ordonnance hf-doc">
+    <partial name="_MarqueSynapse" />
     <div class="ordonnance-entete">
         <div>
             <strong>Dr @Model.Praticien</strong>
@@ -29,7 +37,7 @@
             <time datetime="@Model.Date.ToString("yyyy-MM-dd")">@Model.Date.ToString("dd/MM/yyyy")</time>
         </div>
     </div>
-    <h1>Ordonnance</h1>
+    <h1 class="d-none d-print-block">Ordonnance</h1>
     <p class="mb-1"><strong>Patient</strong> · @Model.Patient</p>
     <p>Date de naissance · @Model.Naissance.ToString("dd/MM/yyyy")</p>
     <ol>

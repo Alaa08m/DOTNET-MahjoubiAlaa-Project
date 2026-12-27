@@ -1,0 +1,79 @@
+@using MahjoubiAlaa_MVC.ViewModels
+@model DossierPatientViewModel
+@{
+    var id = Model.Patient.PatientId;
+    var icones = Url.Content("~/images/horizon.svg");
+    var fr = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+}
+<aside class="dp-side" aria-label="Résumé du dossier">
+    <section class="hf-panel dp-next">
+        <h2 class="hf-heading"><svg aria-hidden="true"><use href="@icones#planning" /></svg>Prochain rendez-vous</h2>
+        @if (Model.Prochain is { } rdv)
+        {
+            <div class="dp-slot">
+                <time datetime="@rdv.Date.ToString("yyyy-MM-dd", fr)">
+                    @rdv.Date.ToString("dd")<small>@rdv.Date.ToString("MMM", fr).TrimEnd('.')</small>
+                </time>
+                <div>
+                    <strong>@rdv.Date.ToString("HH:mm") · @rdv.Type.Libelle()</strong>
+                    <small>@rdv.Date.Year · @rdv.Duree min · @rdv.Statut.Libelle()</small>
+                    <small>Dr @rdv.Psychiatre</small>
+                </div>
+            </div>
+            <a class="dp-link" asp-controller="RendezVous" asp-action="Index"
+               asp-route-date="@rdv.Date.ToString("yyyy-MM-dd", fr)" asp-route-psychiatreId="@rdv.PsychiatreId">Ouvrir le planning →</a>
+        }
+        else
+        {
+            <p>Aucun rendez-vous prévu.</p>
+            <a class="dp-link" asp-action="Details" asp-route-id="@id" asp-route-onglet="RendezVous" asp-route-passes="true">Voir l’historique →</a>
+        }
+    </section>
+    @if (Model.Clinique is { } clinique)
+    {
+        <section class="hf-panel">
+            <h2 class="hf-heading"><svg aria-hidden="true"><use href="@icones#bouclier" /></svg>Repères cliniques</h2>
+            <dl class="hf-info hf-stack">
+                <div><dt>Dernier diagnostic</dt><dd>@(clinique.DernierDiagnostic ?? "Aucun diagnostic enregistré")</dd></div>
+                <div>
+                    <dt>Dernière ordonnance</dt>
+                    <dd>
+                        @if (clinique.DerniereOrdonnanceId is int ordonnanceId)
+                        {
+                            <a asp-controller="Ordonnances" asp-action="Details" asp-route-id="@ordonnanceId">
+                                ORD-@ordonnanceId.ToString("D4") · @(clinique.DateOrdonnance?.ToString("d MMM yyyy", fr))
+                            </a>
+                            <small>@string.Join(", ", Model.DerniersMedicaments)</small>
+                        }
+                        else
+                        {
+                            <span>Aucune ordonnance</span>
+                        }
+                    </dd>
+                </div>
+                <div><dt>Allergies</dt><dd>@(string.IsNullOrWhiteSpace(clinique.Allergies) ? "Non renseignées" : clinique.Allergies)</dd></div>
+            </dl>
+            @if (Model.Onglet != RubriqueDossier.Fiche)
+            {
+                <a class="dp-link" asp-action="Details" asp-route-id="@id" asp-route-onglet="Fiche">Voir les antécédents →</a>
+            }
+        </section>
+        <nav class="hf-panel dp-shortcuts d-print-none" aria-label="Accès au suivi du patient">
+            <a asp-controller="Evaluations" asp-action="Evolution" asp-route-patientId="@id">Évolution des scores</a>
+            <a asp-controller="Evaluations" asp-action="Historique" asp-route-patientId="@id">Historique par échelle</a>
+            <a asp-controller="Consultations" asp-action="Index" asp-route-patientId="@id">Mes séances avec ce patient</a>
+            <a asp-controller="Ordonnances" asp-action="Index" asp-route-patientId="@id">Toutes les ordonnances</a>
+            <a asp-controller="Factures" asp-action="Index" asp-route-patientId="@id">Factures</a>
+        </nav>
+    }
+    else if (Model.Onglet == RubriqueDossier.RendezVous)
+    {
+        <section class="hf-panel">
+            <h2 class="hf-heading"><svg aria-hidden="true"><use href="@icones#patients" /></svg>Coordonnées</h2>
+            <dl class="hf-info hf-stack">
+                <div><dt>Téléphone</dt><dd>@(Model.Patient.Telephone ?? "Non renseigné")</dd></div>
+                <div><dt>Personne à contacter</dt><dd>@(Model.Patient.Contact ?? "Non renseignée")</dd></div>
+            </dl>
+        </section>
+    }
+</aside>

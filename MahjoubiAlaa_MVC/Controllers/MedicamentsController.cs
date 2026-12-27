@@ -1,5 +1,6 @@
 using MahjoubiAlaa_MVC.Data;
 using MahjoubiAlaa_MVC.Entity;
+using MahjoubiAlaa_MVC.Services;
 using MahjoubiAlaa_MVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,10 +16,11 @@ public class MedicamentsController(ApplicationDbContext db) : Controller
         const int taille = 15;
         var query = db.Medicaments.AsNoTracking();
         recherche = recherche?.Trim();
-        if (!string.IsNullOrEmpty(recherche))
-            query = query.Where(m => m.Nom.Contains(recherche) || m.ClasseTherapeutique.Contains(recherche)
-                || (m.Dosage != null && m.Dosage.Contains(recherche))
-                || (m.Forme != null && m.Forme.Contains(recherche)));
+        foreach (var mot in ListesHorizon.Mots(recherche))
+            query = query.Where(m => EF.Functions.Collate(m.Nom + " " + m.ClasseTherapeutique
+                    + " " + (m.Dosage ?? "") + " " + (m.Forme ?? ""), ListesHorizon.Collation).Contains(mot)
+                || (m.Dosage != null && EF.Functions.Collate(m.Dosage.Replace(" ", ""),
+                    ListesHorizon.Collation).Contains(mot)));
 
         int total = await query.CountAsync();
         int pages = Math.Max(1, (int)Math.Ceiling(total / (double)taille));

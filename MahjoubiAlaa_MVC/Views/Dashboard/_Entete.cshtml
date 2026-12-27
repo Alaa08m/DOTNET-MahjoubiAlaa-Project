@@ -1,0 +1,51 @@
+@model DateTime
+@{
+    var nom = ViewData["NomHorizon"] as string;
+    var planning = ViewData["PlanningHorizon"] as PlanningDuJour;
+    var aVenir = planning?.Lignes.Where(r => r.AVenir(planning.Maintenant)).ToList();
+    var prochain = aVenir?.FirstOrDefault();
+}
+<header class="db-top">
+    <h1>Tableau de bord</h1>
+    <time datetime="@Model.ToString("yyyy-MM-dd")">
+        <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#planning" /></svg>
+        <span>@Model.ToString("dddd d MMMM yyyy", CultureInfo.GetCultureInfo("fr-FR"))</span>
+    </time>
+</header>
+<section class="hz-hero" aria-label="@ViewData["Espace"]">
+    <partial name="_PaysageHorizon" />
+    <div class="hz-hero-copy">
+        <h2>@(string.IsNullOrWhiteSpace(nom) ? "Bonjour" : $"Bonjour, {nom}")</h2>
+        @if (planning == null)
+        {
+            <p>Voici l’activité de votre cabinet ce mois-ci.</p>
+            <a class="btn btn-primary" asp-controller="Factures" asp-action="Index">
+                Voir la facturation <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#fleche" /></svg>
+            </a>
+        }
+        else if (prochain != null && aVenir != null)
+        {
+            <p>@(planning.Clinique ? "Il vous reste" : "Il reste") @aVenir.Count rendez-vous aujourd’hui.</p>
+            @if (planning.Clinique)
+            {
+                <a class="btn btn-primary" asp-controller="Consultations" asp-action="Create"
+                   asp-route-rendezVousId="@prochain.Id" data-rdv="rdv-@prochain.Id">
+                    Prochaine séance · @prochain.Heure.ToString("HH'h'mm") <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#fleche" /></svg>
+                </a>
+            }
+            else
+            {
+                <a class="btn btn-primary" asp-controller="RendezVous" asp-action="Index" data-rdv="rdv-@prochain.Id">
+                    Prochain rendez-vous · @prochain.Heure.ToString("HH'h'mm") <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#fleche" /></svg>
+                </a>
+            }
+        }
+        else
+        {
+            <p>Aucun autre rendez-vous à venir aujourd’hui.</p>
+            <a class="btn btn-primary" asp-controller="RendezVous" asp-action="Index">
+                Ouvrir le planning <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#fleche" /></svg>
+            </a>
+        }
+    </div>
+</section>

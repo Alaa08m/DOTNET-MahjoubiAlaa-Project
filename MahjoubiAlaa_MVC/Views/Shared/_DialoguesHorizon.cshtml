@@ -1,0 +1,23 @@
+<dialog class="hd-window hd-quick d-print-none" id="fiche-flottante" aria-labelledby="hd-nom">
+    <div class="hd-cover">
+        <partial name="_PaysageHorizon" />
+        <span class="hd-caption"></span>
+        <button type="button" class="hd-close" data-fermer aria-label="Fermer la fiche" autofocus>
+            <svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#fermer" /></svg>
+        </button>
+    </div>
+    <div class="hd-content"></div>
+</dialog>
+<dialog class="hd-window hd-alert d-print-none" id="halo-centre" aria-labelledby="hd-question" aria-describedby="hd-message"></dialog>
+<template id="hd-action">
+    <section class="hd-confirmation">
+        <partial name="_Halo" />
+        <h2 id="hd-question"></h2>
+        <strong class="hd-target"></strong>
+        <div id="hd-message"></div>
+        <div class="hd-buttons">
+            <button class="btn btn-light" type="button" data-fermer autofocus>Annuler</button>
+            <button class="btn btn-danger" type="button" data-confirmer></button>
+        </div>
+    </section>
+</template>

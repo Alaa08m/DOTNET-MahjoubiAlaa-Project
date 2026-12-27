@@ -1,0 +1,68 @@
+@using MahjoubiAlaa_MVC.ViewModels
+@model ProfilViewModel
+@{
+    var avatar = User.FindFirst(ProfilViewModel.ClaimAvatar)?.Value ?? "turquoise";
+    var fenetres = new[] {
+        (Id: "contact", Titre: "Modifier mon profil", Action: "Modifier"),
+        (Id: "avatar", Titre: "Choisir mon avatar", Action: "Avatar"),
+        (Id: "securite", Titre: "Changer le mot de passe", Action: "MotDePasse")
+    };
+}
+@foreach (var fenetre in fenetres)
+{
+    <div class="modal fade pf-modal" id="@fenetre.Id" tabindex="-1" aria-labelledby="titre-@fenetre.Id"
+         aria-hidden="true" data-ouvrir="@(Model.Dialogue == fenetre.Id ? "oui" : "non")">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <form class="modal-content" asp-action="@fenetre.Action" method="post">
+                <div class="modal-header">
+                    <h2 id="titre-@fenetre.Id">@fenetre.Titre</h2>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                    @if (fenetre.Id == "contact")
+                    {
+                        <strong>@Model.Nom</strong>
+                        <p>@Model.Email</p>
+                        <label class="form-label" asp-for="Contact.Telephone"></label>
+                        <input class="form-control" asp-for="Contact.Telephone" type="tel" autocomplete="tel" maxlength="20" />
+                        <span asp-validation-for="Contact.Telephone" class="text-danger"></span>
+                        <p class="mt-3 mb-0">Le nom, l’identifiant et le rôle sont gérés par l’administration.</p>
+                    }
+                    else if (fenetre.Id == "avatar")
+                    {
+                        <div class="pf-choix">
+                            @foreach (var choix in ProfilViewModel.Avatars)
+                            {
+                                var donnees = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["StyleAvatar"] = choix.Key };
+                                <label title="@choix.Value">
+                                    <input type="radio" name="style" value="@choix.Key" checked="@(choix.Key == avatar)" class="visually-hidden" />
+                                    <partial name="_AvatarProfil" model="Model.Nom" view-data="donnees" />
+                                    <span class="visually-hidden">@choix.Value</span>
+                                </label>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <input class="visually-hidden" type="text" value="@Model.Email" autocomplete="username" readonly tabindex="-1" aria-label="Identifiant" />
+                        <label class="form-label" asp-for="Securite.Actuel"></label>
+                        <input class="form-control" asp-for="Securite.Actuel" autocomplete="current-password" />
+                        <span asp-validation-for="Securite.Actuel" class="text-danger"></span>
+                        <label class="form-label mt-3" asp-for="Securite.Nouveau"></label>
+                        <input class="form-control" asp-for="Securite.Nouveau" autocomplete="new-password" aria-describedby="criteres" />
+                        <small id="criteres">8 à 128 caractères avec majuscule, minuscule, chiffre et caractère spécial.</small>
+                        <span asp-validation-for="Securite.Nouveau" class="text-danger"></span>
+                        <label class="form-label mt-3" asp-for="Securite.Confirmation"></label>
+                        <input class="form-control" asp-for="Securite.Confirmation" autocomplete="new-password" />
+                        <span asp-validation-for="Securite.Confirmation" class="text-danger"></span>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Annuler</button>
+                    <button class="btn btn-primary" type="submit">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

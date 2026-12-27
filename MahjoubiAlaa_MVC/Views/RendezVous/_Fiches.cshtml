@@ -1,0 +1,74 @@
+@using MahjoubiAlaa_MVC.Services
+@model MahjoubiAlaa_MVC.ViewModels.PlanningViewModel
+@{
+    bool gestion = User.IsInRole("Administrateur") || User.IsInRole("Secretaire");
+}
+@foreach (var r in Model.RendezVous)
+{
+    var nom = r.Patient;
+    var suivants = RendezVousService.StatutsSuivants(r.Statut);
+    var seance = Model.SeancesParRendezVous.TryGetValue(r.RendezVousId, out var seanceId);
+    <template id="rdv-@r.RendezVousId" data-titre="Rendez-vous">
+        <header>
+            <partial name="_Initiales" model="nom" />
+            <h2>@nom</h2>
+            <small>@r.DateHeure.ToString("dd/MM/yyyy") · @r.TypeSeance.Libelle()</small>
+        </header>
+        <dl class="hd-fields">
+            <div><dt>Horaire</dt><dd>@r.DateHeure.ToString("HH:mm") – @r.DateHeure.AddMinutes(r.DureeMinutes).ToString("HH:mm")</dd></div>
+            <div><dt>Statut</dt><dd>@r.Statut.Libelle()</dd></div>
+            <div><dt>Psychiatre</dt><dd>Dr @r.Psychiatre</dd></div>
+            <div><dt>Durée</dt><dd>@r.DureeMinutes min</dd></div>
+            @if (!string.IsNullOrWhiteSpace(r.Motif))
+            {
+                <div class="hd-full"><dt>Motif</dt><dd>@r.Motif</dd></div>
+            }
+        </dl>
+        @if (suivants.Any() && !seance)
+        {
+            <form asp-action="ChangerStatut" method="post" class="hd-commands">
+                <input type="hidden" name="id" value="@r.RendezVousId" />
+                <input type="hidden" name="datePlanning" value="@Model.Date.ToString("yyyy-MM-dd")" />
+                <input type="hidden" name="filtre" value="@Model.Filtre" />
+                @if (Model.PsychiatreId.HasValue)
+                {
+                    <input type="hidden" name="psychiatreId" value="@Model.PsychiatreId" />
+                }
+                @foreach (var s in suivants)
+                {
+                    string verbe = s switch
+                    {
+                        StatutRendezVous.Confirme => "Confirmer",
+                        StatutRendezVous.Termine => "Terminer",
+                        StatutRendezVous.Absent => "Absent",
+                        StatutRendezVous.Annule => "Annuler",
+                        _ => s.Libelle()
+                    };
+                    <button type="submit" name="statut" value="@s"
+                            class="btn btn-sm @(s == StatutRendezVous.Annule ? "btn-outline-danger" : "btn-outline-primary")">@verbe</button>
+                }
+            </form>
+        }
+        @if (gestion && suivants.Any() && !seance)
+        {
+            <a class="hd-related" asp-action="Edit" asp-route-id="@r.RendezVousId"
+               asp-route-date="@Model.Date.ToString("yyyy-MM-dd")" asp-route-praticien="@Model.PsychiatreId"
+               asp-route-filtre="@Model.Filtre">Modifier le rendez-vous →</a>
+        }
+        @if (gestion && r.Statut == StatutRendezVous.Termine && seance)
+        {
+            <a class="hd-related" asp-controller="Factures" asp-action="DepuisRendezVous" asp-route-id="@r.RendezVousId">Voir la facture →</a>
+        }
+        @if (User.IsInRole("Psychiatre") && r.Statut != StatutRendezVous.Annule && r.Statut != StatutRendezVous.Absent)
+        {
+            if (seanceId.HasValue)
+            {
+                <a class="hd-related" asp-controller="Consultations" asp-action="Details" asp-route-id="@seanceId.Value">Consulter la séance →</a>
+            }
+            else
+            {
+                <a class="hd-related" asp-controller="Consultations" asp-action="Create" asp-route-rendezVousId="@r.RendezVousId">Saisir la séance →</a>
+            }
+        }
+    </template>
+}

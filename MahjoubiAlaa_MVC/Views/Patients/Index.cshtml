@@ -1,96 +1,83 @@
 ﻿@model MahjoubiAlaa_MVC.ViewModels.PatientListViewModel
 @{
     ViewData["Title"] = "Patients";
-    bool peutGerer = User.IsInRole("Administrateur") || User.IsInRole("Secretaire");
 }
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">@(Model.AfficherArchives ? "Patients archivés" : "Patients")</h1>
-    @if (peutGerer)
-    {
-        <a asp-action="Create" class="btn btn-primary">Ajouter un patient</a>
-    }
-</div>
-
-@if (TempData["Succes"] != null)
+@if (User.IsInRole("Administrateur"))
 {
-    <div class="alert alert-success">@TempData["Succes"]</div>
+    Layout = "_LayoutAdministration";
+    <partial name="_Administration" model="Model" />
+    return;
 }
-
-<form asp-action="Index" method="get" class="row g-2 mb-3">
-    <div class="col-md-6">
-        <input name="recherche" value="@Model.Recherche" class="form-control"
-               placeholder="Nom, prénom, CIN ou téléphone" />
+@if (User.IsInRole("Secretaire") && !User.IsInRole("Administrateur") && !User.IsInRole("Psychiatre"))
+{
+    Layout = "_LayoutSecretariat";
+    <partial name="_Secretariat" model="Model" />
+    return;
+}
+@{
+    Layout = "_LayoutPsychiatre";
+    var icones = Url.Content("~/images/horizon.svg");
+    string archives = Model.AfficherArchives ? "true" : "false";
+}
+<header class="hz-hero sc-head">
+    <partial name="_PaysageHorizon" />
+    <div>
+        <span class="sc-kicker">Espace psychiatre</span>
+        <h1>Mes patients</h1>
+        <p>Dossiers dont vous assurez le suivi</p>
     </div>
-    <div class="col-auto">
-        <div class="form-check mt-2">
-            <input type="checkbox" class="form-check-input" id="archives" name="archives" value="true"
-            @(Model.AfficherArchives ? "checked" : "") />
-            <label class="form-check-label" for="archives">Patients archivés</label>
-        </div>
+    <a asp-controller="Dashboard" asp-action="Suivi" class="btn btn-light">Suivi prioritaire</a>
+</header>
+<div class="sc-panel">
+    <div class="sc-tools">
+        <form asp-action="Index" method="get" class="sc-search">
+            <input type="hidden" name="archives" value="@archives" />
+            <input type="search" class="form-control" name="recherche" value="@Model.Recherche"
+                   aria-label="Rechercher un patient" placeholder="Nom, CIN, téléphone ou n° de dossier" />
+            <button class="btn btn-outline-primary">Rechercher</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Recherche))
+            {
+                <a asp-action="Index" asp-route-archives="@archives">Effacer</a>
+            }
+        </form>
+        <nav class="sc-tabs" aria-label="État des dossiers">
+            <a asp-action="Index" asp-route-recherche="@Model.Recherche"
+               aria-current="@(!Model.AfficherArchives ? "page" : "false")">Actifs</a>
+            <a asp-action="Index" asp-route-recherche="@Model.Recherche" asp-route-archives="true"
+               aria-current="@(Model.AfficherArchives ? "page" : "false")">Archivés</a>
+        </nav>
     </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-outline-primary">Rechercher</button>
-    </div>
-</form>
-
-<p class="text-muted">@Model.TotalPatients patient(s) trouvé(s)</p>
-
-<div class="table-responsive">
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th>Nom</th>
-                <th>CIN</th>
-                <th>Téléphone</th>
-                <th>Naissance</th>
-                <th>Psychiatre référent</th>
-                <th class="text-end">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
+    @if (Model.TotalPatients == 0)
+    {
+        <p class="sc-empty">@(Model.AfficherArchives ? "Aucun dossier archivé pour cette recherche." : "Aucun patient actif pour cette recherche.")</p>
+    }
+    else
+    {
+        <div class="sc-list psy-patients">
+            <div class="sc-row sc-labels" aria-hidden="true">
+                <span>Patient</span><span>Téléphone</span><span>Naissance</span><span>État</span><span>Actions</span>
+            </div>
             @foreach (var p in Model.Patients)
             {
-                <tr>
-                    <td>@p.Nom @p.Prenom</td>
-                    <td>@p.Cin</td>
-                    <td>@p.Telephone</td>
-                    <td>@p.DateNaissance.ToString("dd/MM/yyyy")</td>
-                    <td>@p.Psychiatre.Prenom @p.Psychiatre.Nom</td>
-                    <td class="text-end">
-                        <a asp-action="Details" asp-route-id="@p.PatientId" class="btn btn-sm btn-outline-secondary">Dossier</a>
-                        <a asp-action="Edit" asp-route-id="@p.PatientId" class="btn btn-sm btn-outline-primary">Modifier</a>
-                        @if (peutGerer)
-                        {
-                            <form asp-action="ChangerArchivage" method="post" class="d-inline"
-                                  onsubmit="return confirm('Confirmer cette action ?');">
-                                <input type="hidden" name="id" value="@p.PatientId" />
-                                <input type="hidden" name="archiver" value="@((!p.Archive).ToString().ToLower())" />
-                                <button type="submit" class="btn btn-sm @(p.Archive ? "btn-outline-success" : "btn-outline-danger")">
-                                    @(p.Archive ? "Restaurer" : "Archiver")
-                                </button>
-                            </form>
-                        }
-                    </td>
-                </tr>
+                var nom = $"{p.Prenom} {p.Nom}";
+                <article class="sc-row">
+                    <div class="sc-name">
+                        <partial name="_Initiales" model="nom" />
+                        <div>
+                            <a asp-action="Details" asp-route-id="@p.PatientId" class="sc-link">@nom</a>
+                            <small>Dossier #@p.PatientId · @p.Cin</small>
+                        </div>
+                    </div>
+                    <div><span class="visually-hidden">Téléphone </span>@(string.IsNullOrWhiteSpace(p.Telephone) ? "Non renseigné" : p.Telephone)</div>
+                    <div><span class="visually-hidden">Naissance </span>@p.DateNaissance.ToString("dd/MM/yyyy")</div>
+                    <div><span class="sc-tag" data-tone="@(p.Archive ? "Archive" : "Actif")">@(p.Archive ? "Archivé" : "Actif")</span></div>
+                    <div class="sc-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@p.PatientId">Modifier</a>
+                        <a class="sc-link" asp-action="Details" asp-route-id="@p.PatientId">Dossier <svg aria-hidden="true"><use href="@icones#droite" /></svg></a>
+                    </div>
+                </article>
             }
-        </tbody>
-    </table>
+        </div>
+        <partial name="_PaginationHorizon" model="@(new MahjoubiAlaa_MVC.ViewModels.PaginationHorizon(Model.Page, Model.TotalPages, Model.TotalPatients, "page"))" />
+    }
 </div>
-
-@if (Model.TotalPages > 1)
-{
-    <nav>
-        <ul class="pagination">
-            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
-                <a class="page-link" asp-action="Index" asp-route-recherche="@Model.Recherche"
-                   asp-route-archives="@Model.AfficherArchives" asp-route-page="@(Model.Page - 1)">Précédent</a>
-            </li>
-            <li class="page-item disabled"><span class="page-link">Page @Model.Page / @Model.TotalPages</span></li>
-            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
-                <a class="page-link" asp-action="Index" asp-route-recherche="@Model.Recherche"
-                   asp-route-archives="@Model.AfficherArchives" asp-route-page="@(Model.Page + 1)">Suivant</a>
-            </li>
-        </ul>
-    </nav>
-}

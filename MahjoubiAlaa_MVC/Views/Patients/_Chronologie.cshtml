@@ -1,0 +1,74 @@
+@using MahjoubiAlaa_MVC.ViewModels
+@model DossierPatientViewModel
+@{
+    var icones = Url.Content("~/images/horizon.svg");
+    var fr = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+    string Icone(RubriqueDossier type) => type switch
+    {
+        RubriqueDossier.Seances => "seances",
+        RubriqueDossier.Diagnostics => "diagnostic",
+        RubriqueDossier.Evaluations => "echelle",
+        RubriqueDossier.Ordonnances => "ordonnance",
+        _ => "audit"
+    };
+    var (titre, vide) = Model.Onglet switch
+    {
+        RubriqueDossier.Seances => ("Séances", "Aucune séance enregistrée."),
+        RubriqueDossier.Diagnostics => ("Diagnostics", "Aucun diagnostic enregistré."),
+        RubriqueDossier.Evaluations => ("Évaluations", "Aucune évaluation enregistrée."),
+        RubriqueDossier.Ordonnances => ("Ordonnances", "Aucune ordonnance enregistrée."),
+        _ => ("Chronologie médicale", "Aucun événement clinique enregistré pour le moment.")
+    };
+}
+<header class="dp-heading">
+    <h2 id="dp-titre"><svg aria-hidden="true"><use href="@(icones + "#" + Icone(Model.Onglet))" /></svg>@titre</h2>
+    @if (Model.Onglet == RubriqueDossier.Evaluations)
+    {
+        <a class="btn btn-sm btn-primary d-print-none" asp-controller="Evaluations" asp-action="Evolution"
+           asp-route-patientId="@Model.Patient.PatientId">Évolution des scores</a>
+    }
+    <span class="dp-count">@Model.Total @(Model.Total > 1 ? "éléments" : "élément")</span>
+</header>
+@if (Model.Evenements.Count == 0)
+{
+    <p class="dp-empty">@vide</p>
+}
+else
+{
+    <ol class="dp-track">
+        @foreach (var item in Model.Evenements)
+        {
+            var icone = Icone(item.Type);
+            <li class="dp-event">
+                <time datetime="@item.Date.ToString("yyyy-MM-dd", fr)">
+                    @item.Date.ToString("dd MMM", fr)<small>@item.Date.Year</small>
+                </time>
+                <span class="dp-icon" data-icone="@icone"><svg aria-hidden="true"><use href="@(icones + "#" + icone)" /></svg></span>
+                <details>
+                    <summary>
+                        <span><strong>@item.Titre</strong><small>@item.Resume</small></span>
+                        <svg aria-hidden="true"><use href="@icones#droite" /></svg>
+                    </summary>
+                    <div class="dp-detail">
+                        @if (!string.IsNullOrWhiteSpace(item.Detail))
+                        {
+                            <p>@item.Detail</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.Suite))
+                        {
+                            <strong>Suite du suivi</strong>
+                            <p>@item.Suite</p>
+                        }
+                        <div class="dp-actions">
+                            @if (item.OrdonnanceId is int ordonnance)
+                            {
+                                <a asp-controller="Ordonnances" asp-action="Details" asp-route-id="@ordonnance">Voir l’ordonnance →</a>
+                            }
+                            <a asp-controller="Consultations" asp-action="Details" asp-route-id="@item.SeanceId">Voir la séance →</a>
+                        </div>
+                    </div>
+                </details>
+            </li>
+        }
+    </ol>
+}

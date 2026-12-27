@@ -1,0 +1,59 @@
+@model MahjoubiAlaa_MVC.ViewModels.PaginationHorizon
+@{
+    // Liens relatifs à l'URL courante, y compris dans un onglet du dossier patient.
+    var filtres = Context.Request.Query.Where(q =>
+        !string.Equals(q.Key, Model.Parametre, StringComparison.OrdinalIgnoreCase)
+        && !string.IsNullOrWhiteSpace(q.Value.ToString()));
+    var parametres = Microsoft.AspNetCore.Http.QueryString.Create(filtres);
+    string Lien(int numero) => parametres.Add(Model.Parametre, numero.ToString()).ToString();
+    int debut = Math.Max(1, Math.Min(Model.Page - 2, Model.Pages - 4));
+    int fin = Math.Min(Model.Pages, debut + 4);
+}
+@if (Model.Total.HasValue || Model.Pages > 1)
+{
+    <nav class="hr-pages d-print-none" aria-label="Pagination des résultats">
+        @if (Model.Total is int total)
+        {
+            <span class="hr-total" role="status">@total @(total == 1 ? "résultat" : "résultats")</span>
+        }
+        @if (Model.Pages > 1)
+        {
+            <div class="hr-links">
+                @if (Model.Page > 1)
+                {
+                    <a href="@Lien(Model.Page - 1)" rel="prev" aria-label="Page précédente">
+                        <span aria-hidden="true">‹</span><span class="hr-word">Précédent</span>
+                    </a>
+                }
+                @if (debut > 1)
+                {
+                    <a href="@Lien(1)" aria-label="Première page" class="hr-edge">1</a>
+                    @if (debut > 2) { <span class="hr-edge" aria-hidden="true">…</span> }
+                }
+                @for (int n = debut; n <= fin; n++)
+                {
+                    if (n == Model.Page)
+                    {
+                        <span class="hr-current" aria-current="page" aria-label="Page @n sur @Model.Pages">@n</span>
+                    }
+                    else
+                    {
+                        <a href="@Lien(n)" class="hr-number" aria-label="Page @n">@n</a>
+                    }
+                }
+                @if (fin < Model.Pages)
+                {
+                    if (fin < Model.Pages - 1) { <span class="hr-edge" aria-hidden="true">…</span> }
+                    <a href="@Lien(Model.Pages)" aria-label="Dernière page" class="hr-edge">@Model.Pages</a>
+                }
+                <span class="hr-compact">Page @Model.Page sur @Model.Pages</span>
+                @if (Model.Page < Model.Pages)
+                {
+                    <a href="@Lien(Model.Page + 1)" rel="next" aria-label="Page suivante">
+                        <span class="hr-word">Suivant</span><span aria-hidden="true">›</span>
+                    </a>
+                }
+            </div>
+        }
+    </nav>
+}

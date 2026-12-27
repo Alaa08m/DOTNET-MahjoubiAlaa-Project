@@ -1,56 +1,7 @@
-﻿@model IEnumerable<MahjoubiAlaa_MVC.Entity.Psychiatre>
+﻿@model MahjoubiAlaa_MVC.ViewModels.ListeHorizon<MahjoubiAlaa_MVC.Entity.Psychiatre>
 @{
-    bool admin = User.IsInRole("Administrateur");
     ViewData["Title"] = "Psychiatres";
+    Layout = User.IsInRole("Administrateur") ? "_LayoutAdministration" :
+        User.IsInRole("Psychiatre") ? "_LayoutPsychiatre" : "_LayoutSecretariat";
 }
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Psychiatres</h1>
-    @if (admin)
-    {
-        <a asp-action="Create" class="btn btn-primary">Ajouter un psychiatre</a>
-    }
-</div>
-
-@if (TempData["Succes"] != null)
-{
-    <div class="alert alert-success">@TempData["Succes"]</div>
-}
-@if (TempData["Erreur"] != null)
-{
-    <div class="alert alert-danger">@TempData["Erreur"]</div>
-}
-
-<div class="table-responsive">
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th>Nom</th>
-                <th>Spécialité</th>
-                <th>Téléphone</th>
-                <th>Tarif</th>
-                <th>Horaires</th>
-                @if (admin) { <th class="text-end">Actions</th> }
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@item.Prenom @item.Nom</td>
-                    <td>@item.Specialite.Nom</td>
-                    <td>@item.Telephone</td>
-                    <td>@item.TarifSeance.ToString("0.##") MAD</td>
-                    <td>@item.Horaires</td>
-                    @if (admin)
-                    {
-                        <td class="text-end">
-                            <a asp-action="Edit" asp-route-id="@item.PsychiatreId" class="btn btn-sm btn-outline-primary">Modifier</a>
-                            <a asp-action="Delete" asp-route-id="@item.PsychiatreId" class="btn btn-sm btn-outline-danger">Supprimer</a>
-                        </td>
-                    }
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
+<partial name="_Secretariat" model="Model" />

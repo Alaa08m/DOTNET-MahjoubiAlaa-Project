@@ -1,63 +1,45 @@
-@model IReadOnlyList<MahjoubiAlaa_MVC.ViewModels.LigneEchelle>
+@model MahjoubiAlaa_MVC.ViewModels.ListeHorizon<MahjoubiAlaa_MVC.ViewModels.LigneEchelle>
 @{
     ViewData["Title"] = "Échelles";
-    var admin = User.IsInRole("Administrateur");
 }
-<div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
-    <h1 class="h3 mb-0">Échelles d’évaluation</h1>
-    @if (admin)
-    {
-        <a asp-action="Edit" asp-route-id="0" class="btn btn-primary">Ajouter une échelle</a>
-    }
-</div>
-@if (TempData["Succes"] != null) { <div class="alert alert-success">@TempData["Succes"]</div> }
-@if (TempData["Erreur"] != null) { <div class="alert alert-danger">@TempData["Erreur"]</div> }
-@if (admin)
+@if (User.IsInRole("Administrateur"))
 {
-    <p class="text-muted">Pour changer une échelle déjà utilisée, ajoutez une nouvelle version avec un nom distinct.</p>
+    Layout = "_LayoutAdministration";
+    <partial name="_Administration" model="Model" />
+    return;
+}
+@{
+    Layout = "_LayoutPsychiatre";
+    var icones = Url.Content("~/images/horizon.svg");
+}
+<header class="hz-hero sc-head">
+    <partial name="_PaysageHorizon" />
+    <div>
+        <span class="sc-kicker">Référentiels</span>
+        <h1>Échelles d’évaluation</h1>
+        <p>Outils de suivi clinique</p>
+    </div>
+    <a asp-controller="Consultations" asp-action="Index" class="btn btn-light">Mes séances</a>
+</header>
+<partial name="_RechercheHorizon" model="Model.Recherche" />
+@if (Model.Lignes.Count == 0)
+{
+    <p class="sc-empty sc-panel">Aucun résultat pour cette sélection.</p>
 }
 else
 {
-    <p class="text-muted">Pour saisir un score, ouvrez le détail d’une <a asp-controller="Consultations" asp-action="Index">séance</a>.</p>
-}
-@if (Model.Count == 0)
-{
-    <p class="alert alert-info">Aucune échelle dans le catalogue.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead><tr>
-                <th>Échelle</th><th>Description</th><th>Minimum</th><th>Maximum</th>
-                @if (admin) { <th class="text-end">Actions</th> }
-            </tr></thead>
-            <tbody>
-            @foreach (var e in Model)
-            {
-                <tr>
-                    <th scope="row">@e.Nom</th>
-                    <td>@e.Description</td><td>@e.Minimum</td><td>@e.Maximum</td>
-                    @if (admin)
-                    {
-                        <td class="text-end">
-                            @if (e.Utilisee)
-                            {
-                                <span class="badge bg-secondary">Déjà utilisée</span>
-                            }
-                            else
-                            {
-                                <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
-                                <form asp-action="Delete" asp-route-id="@e.Id" method="post" class="d-inline"
-                                      onsubmit="return confirm('Supprimer cette échelle du catalogue ?')">
-                                    <button class="btn btn-sm btn-outline-danger">Supprimer</button>
-                                </form>
-                            }
-                        </td>
-                    }
-                </tr>
-            }
-            </tbody>
-        </table>
+    <div class="sc-grid">
+        @foreach (var e in Model.Lignes)
+        {
+            <article class="sc-panel sc-doctor psy-ref">
+                <header>
+                    <span class="hz-avatar"><svg aria-hidden="true"><use href="@icones#echelle" /></svg></span>
+                    <h2>@e.Nom</h2>
+                    <small>@(string.IsNullOrWhiteSpace(e.Description) ? "Sans description" : e.Description)</small>
+                </header>
+                <div class="psy-range"><span>Score</span><strong class="sc-count">@e.Minimum à @e.Maximum</strong></div>
+            </article>
+        }
     </div>
 }
+<partial name="_PaginationHorizon" model="Model.Pagination" />

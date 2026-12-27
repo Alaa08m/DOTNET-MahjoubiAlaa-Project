@@ -1,0 +1,22 @@
+@model MahjoubiAlaa_MVC.Entity.Diagnostic
+<template id="diagnostic-@Model.DiagnosticId" data-titre="Fiche du diagnostic">
+    <header>
+        <span class="hz-avatar"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#diagnostic" /></svg></span>
+        <h2>@Model.Libelle</h2>
+        <small>Catalogue des diagnostics</small>
+    </header>
+    <dl class="hd-fields">
+        <div><dt>Code</dt><dd>@Model.Code</dd></div>
+        <div><dt>Catégorie</dt><dd>@(string.IsNullOrWhiteSpace(Model.Categorie) ? "Non renseignée" : Model.Categorie)</dd></div>
+    </dl>
+    @if (User.IsInRole("Administrateur"))
+    {
+        <div class="hd-commands">
+            <a asp-action="Edit" asp-route-id="@Model.DiagnosticId" class="btn btn-primary">Modifier</a>
+            <form asp-action="Delete" asp-route-id="@Model.DiagnosticId" method="post"
+                  data-question="Supprimer ce diagnostic du catalogue ?" data-cible="@Model.Code · @Model.Libelle" onsubmit="return confirm('Supprimer ce diagnostic du catalogue ?')">
+                <button type="submit" class="btn btn-outline-danger">Supprimer</button>
+            </form>
+        </div>
+    }
+</template>

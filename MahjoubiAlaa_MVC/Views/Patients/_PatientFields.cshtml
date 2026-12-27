@@ -1,5 +1,6 @@
 ﻿@model MahjoubiAlaa_MVC.ViewModels.PatientFormViewModel
 
+<h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#patients" /></svg>Identité</h2>
 <div class="row">
     <div class="col-md-6 mb-3">
         <label asp-for="Nom" class="form-label"></label>
@@ -21,7 +22,7 @@
     </div>
     <div class="col-md-4 mb-3">
         <label asp-for="DateNaissance" class="form-label"></label>
-        <input asp-for="DateNaissance" class="form-control" />
+        <input asp-for="DateNaissance" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" data-msg-max="La date de naissance ne peut pas être dans le futur." />
         <span asp-validation-for="DateNaissance" class="text-danger"></span>
     </div>
     <div class="col-md-4 mb-3">
@@ -35,6 +36,7 @@
     </div>
 </div>
 
+<h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#comptes" /></svg>Coordonnées</h2>
 <div class="row">
     <div class="col-md-6 mb-3">
         <label asp-for="Telephone" class="form-label"></label>
@@ -54,6 +56,7 @@
     <span asp-validation-for="Adresse" class="text-danger"></span>
 </div>
 
+<h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#medecin" /></svg>Suivi et consentement</h2>
 @if (!User.IsInRole("Psychiatre"))
 {
     <div class="mb-3">
@@ -65,26 +68,29 @@
     </div>
 }
 
-<div class="form-check mb-3">
+<div class="form-check hf-consent">
     <input asp-for="ConsentementDonnees" class="form-check-input" />
     <label asp-for="ConsentementDonnees" class="form-check-label"></label>
+    <span asp-validation-for="ConsentementDonnees" class="text-danger"></span>
 </div>
 
 @if (User.IsInRole("Psychiatre"))
 {
-    <hr />
-    <h2 class="h5">Dossier clinique (confidentiel)</h2>
+    <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#suivi" /></svg>Dossier clinique confidentiel</h2>
 
     <div class="mb-3">
         <label asp-for="AntecedentsPersonnels" class="form-label"></label>
-        <textarea asp-for="AntecedentsPersonnels" class="form-control" rows="3"></textarea>
+        <textarea autocomplete="off" spellcheck="false" asp-for="AntecedentsPersonnels" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="AntecedentsPersonnels" class="text-danger"></span>
     </div>
     <div class="mb-3">
         <label asp-for="AntecedentsFamiliaux" class="form-label"></label>
-        <textarea asp-for="AntecedentsFamiliaux" class="form-control" rows="3"></textarea>
+        <textarea autocomplete="off" spellcheck="false" asp-for="AntecedentsFamiliaux" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="AntecedentsFamiliaux" class="text-danger"></span>
     </div>
     <div class="mb-3">
         <label asp-for="Allergies" class="form-label"></label>
-        <textarea asp-for="Allergies" class="form-control" rows="2"></textarea>
+        <textarea autocomplete="off" spellcheck="false" asp-for="Allergies" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Allergies" class="text-danger"></span>
     </div>
 }

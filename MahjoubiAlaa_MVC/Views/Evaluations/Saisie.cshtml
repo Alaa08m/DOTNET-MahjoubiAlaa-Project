@@ -1,17 +1,21 @@
 @model MahjoubiAlaa_MVC.ViewModels.EvaluationFormViewModel
 @{
+    Layout = "_LayoutFiche";
+    ViewData["RetourFiche"] = Url.Action("Details", "Consultations", new { id = Model.ConsultationId });
+    ViewData["ContexteFiche"] = $"{Model.Patient} · Séance du {Model.Date:dd/MM/yyyy à HH:mm}";
     ViewData["Title"] = Model.EvaluationId.HasValue ? "Modifier le score" : "Saisir un score";
 }
-<h1 class="h3">@ViewData["Title"] · @Model.Nom</h1>
-<p class="text-muted">@Model.Patient · Séance du @Model.Date.ToString("dd/MM/yyyy à HH:mm")</p>
-<form asp-action="Saisie" method="post" class="card card-body col-lg-7">
+<form asp-action="Saisie" method="post" class="hf-form">
+    <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#echelle" /></svg>@Model.Nom</h2>
     <input asp-for="ConsultationId" type="hidden" />
     <input asp-for="EchelleId" type="hidden" />
     <input asp-for="EvaluationId" type="hidden" />
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
         <label asp-for="Score" class="form-label">Score total (de @Model.Minimum à @Model.Maximum inclus)</label>
-        <input asp-for="Score" type="number" step="1" min="@Model.Minimum" max="@Model.Maximum" class="form-control" required />
+        <input asp-for="Score" type="number" step="1" min="@Model.Minimum" max="@Model.Maximum"
+               data-msg-min="Le score minimum est @Model.Minimum." data-msg-max="Le score maximum est @Model.Maximum."
+               class="form-control" required />
         <span asp-validation-for="Score" class="text-danger"></span>
     </div>
     @if (Model.Automatique)
@@ -27,9 +31,9 @@
             <p class="form-text">Utilisez le barème de la version administrée. Aucun seuil automatique pour cette échelle.</p>
         </div>
     }
-    <div>
-        <button class="btn btn-primary">Enregistrer</button>
+    <div class="hf-actions">
         <a asp-controller="Consultations" asp-action="Details" asp-route-id="@Model.ConsultationId" class="btn btn-outline-secondary">Annuler</a>
+        <button class="btn btn-primary">Enregistrer</button>
     </div>
 </form>
 @section Scripts {

@@ -13,7 +13,7 @@ namespace MahjoubiAlaa_MVC.Controllers;
 [Authorize(Roles = "Psychiatre")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class EvaluationsController(ApplicationDbContext db, UserManager<ApplicationUser> users,
-    EvaluationService service) : Controller
+    EvaluationService service, AuditService audit) : Controller
 {
     private async Task<Echelle?> ChargerAsync(EvaluationFormViewModel model)
     {
@@ -46,6 +46,7 @@ public class EvaluationsController(ApplicationDbContext db, UserManager<Applicat
         model.EvaluationId = valeur?.EvaluationId;
         model.Score = valeur?.Score;
         model.Interpretation = valeur?.Interpretation;
+        await audit.LireSeanceAsync(consultationId, "Évaluation");
         return View(model);
     }
 
@@ -80,10 +81,24 @@ public class EvaluationsController(ApplicationDbContext db, UserManager<Applicat
         }
         valeur.Score = model.Score!.Value;
         valeur.Interpretation = EvaluationService.Interpreter(e, valeur.Score, model.Interpretation);
+        if (db.ChangeTracker.HasChanges())
+            await audit.AjouterPourSeanceAsync(model.ConsultationId,
+                model.EvaluationId.HasValue ? "Modification" : "Création", "Évaluation");
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         TempData["Succes"] = "Évaluation enregistrée.";
         return RedirectToAction("Details", "Consultations", new { id = model.ConsultationId });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Evolution(int patientId, int? echelleId)
+    {
+        var userId = users.GetUserId(User);
+        if (string.IsNullOrEmpty(userId)) return Forbid();
+        var modele = await service.EvolutionAsync(userId, patientId, echelleId);
+        if (modele == null) return NotFound();
+        await audit.LireAsync(patientId, "Évolution des scores");
+        return View(modele);
     }
 
     public async Task<IActionResult> Historique(int patientId, int? echelleId, int numero = 1)
@@ -102,11 +117,13 @@ public class EvaluationsController(ApplicationDbContext db, UserManager<Applicat
 
         if (echelleId.HasValue) query = query.Where(v => v.EchelleId == echelleId.Value);
         const int taille = 15;
-        int pages = Math.Max(1, (int)Math.Ceiling(await query.CountAsync() / (double)taille));
+        int total = await query.CountAsync();
+        int pages = Math.Max(1, (int)Math.Ceiling(total / (double)taille));
         var page = Math.Clamp(numero, 1, pages);
         var lignes = await query.OrderByDescending(v => v.Date).ThenByDescending(v => v.EvaluationId)
             .Skip((page - 1) * taille).Take(taille).Select(EvaluationService.Ligne).ToListAsync();
+        await audit.LireAsync(patientId, "Historique des évaluations");
         return View(new HistoriqueEvaluations(patientId, $"{patient.Prenom} {patient.Nom}", echelleId,
-            echelles, lignes, page, pages));
+            echelles, lignes, page, pages, total));
     }
 }

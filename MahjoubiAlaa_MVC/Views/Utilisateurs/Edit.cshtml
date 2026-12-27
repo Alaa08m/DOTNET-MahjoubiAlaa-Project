@@ -1,12 +1,11 @@
 @using MahjoubiAlaa_MVC.ViewModels
 @model UtilisateurFormViewModel
 @{
+    Layout = "_LayoutFiche";
     bool creation = Model.Id == null;
     ViewData["Title"] = creation ? "Ajouter un utilisateur" : "Modifier un utilisateur";
 }
-<div class="col-xl-8 col-lg-10 mx-auto">
-    <a asp-action="Index" class="d-inline-block mb-3">← Utilisateurs et rôles</a>
-    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<div class="hf-account">
     @if (!creation)
     {
         <p class="alert alert-info">
@@ -14,9 +13,10 @@
                 : "Après enregistrement, cet utilisateur devra se reconnecter. Son mot de passe reste inchangé.")
         </p>
     }
-    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" id="compte" class="card card-body mb-3">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" id="compte" class="hf-form">
         <input type="hidden" asp-for="Version" />
-        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#comptes" /></svg>Identité et rôle</h2>
         <div class="row">
             <div class="col-md-5 mb-3">
                 <label asp-for="Role" class="form-label"></label>
@@ -34,16 +34,19 @@
                         <option value="Administrateur">Administrateur</option>
                     </select>
                 }
+                <span asp-validation-for="Role" class="text-danger"></span>
             </div>
             <div class="col-md-7 mb-3">
                 <label asp-for="Email" class="form-label"></label>
                 <input asp-for="Email" type="email" class="form-control" autocomplete="off" maxlength="256" required />
+                <span asp-validation-for="Email" class="text-danger"></span>
             </div>
         </div>
         <fieldset id="identite">
             <div class="mb-3">
                 <label asp-for="NomComplet" class="form-label"></label>
                 <input asp-for="NomComplet" class="form-control" maxlength="150" />
+                <span asp-validation-for="NomComplet" class="text-danger"></span>
             </div>
             @if (Model.FicheId.HasValue)
             {
@@ -62,28 +65,34 @@
                 <div class="col-sm-6 mb-3">
                     <label asp-for="Prenom" class="form-label"></label>
                     <input asp-for="Prenom" class="form-control" maxlength="100" />
+                    <span asp-validation-for="Prenom" class="text-danger"></span>
                 </div>
                 <div class="col-sm-6 mb-3">
                     <label asp-for="Nom" class="form-label"></label>
                     <input asp-for="Nom" class="form-control" maxlength="100" />
+                    <span asp-validation-for="Nom" class="text-danger"></span>
                 </div>
                 <div class="col-sm-6 mb-3">
                     <label asp-for="SpecialiteId" class="form-label"></label>
                     <select asp-for="SpecialiteId" asp-items="Model.Specialites" class="form-select">
                         <option value="">Choisir une spécialité</option>
                     </select>
+                    <span asp-validation-for="SpecialiteId" class="text-danger"></span>
                 </div>
                 <div class="col-sm-6 mb-3">
                     <label asp-for="Tarif" class="form-label"></label>
-                    <input asp-for="Tarif" class="form-control" inputmode="decimal" placeholder="0,00" />
+                    <input asp-for="Tarif" data-tarif class="form-control" inputmode="decimal" placeholder="0,00" />
+                    <span asp-validation-for="Tarif" class="text-danger"></span>
                 </div>
                 <div class="col-sm-6 mb-3">
                     <label asp-for="Telephone" class="form-label"></label>
                     <input asp-for="Telephone" class="form-control" maxlength="20" />
+                    <span asp-validation-for="Telephone" class="text-danger"></span>
                 </div>
                 <div class="col-sm-6 mb-3">
                     <label asp-for="Horaires" class="form-label"></label>
                     <input asp-for="Horaires" class="form-control" maxlength="300" />
+                    <span asp-validation-for="Horaires" class="text-danger"></span>
                 </div>
             </div>
         </fieldset>
@@ -96,15 +105,17 @@
                     <div class="col-sm-6 mb-3">
                         <label asp-for="MotDePasse" class="form-label"></label>
                         <input asp-for="MotDePasse" type="password" autocomplete="new-password" class="form-control" required />
+                        <span asp-validation-for="MotDePasse" class="text-danger"></span>
                     </div>
                     <div class="col-sm-6 mb-3">
                         <label asp-for="Confirmation" class="form-label"></label>
                         <input asp-for="Confirmation" type="password" autocomplete="new-password" class="form-control" required />
+                        <span asp-validation-for="Confirmation" class="text-danger"></span>
                     </div>
                 </div>
             </fieldset>
         }
-        <div>
+        <div class="hf-actions">
             <button type="submit" class="btn btn-primary">@(creation ? "Créer le compte" : "Enregistrer")</button>
             <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
         </div>

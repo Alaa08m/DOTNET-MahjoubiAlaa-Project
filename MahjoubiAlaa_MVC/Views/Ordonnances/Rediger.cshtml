@@ -1,9 +1,11 @@
 @model MahjoubiAlaa_MVC.ViewModels.OrdonnanceFormViewModel
 @{
+    Layout = "_LayoutFiche";
+    ViewData["RetourFiche"] = Url.Action("Details", "Consultations", new { id = Model.ConsultationId });
+    ViewData["ContexteFiche"] = $"{Model.Patient} · Séance du {Model.DateSeance:dd/MM/yyyy à HH:mm}";
+    ViewData["FicheLarge"] = true;
     ViewData["Title"] = Model.OrdonnanceId.HasValue ? "Modifier l’ordonnance" : "Nouvelle ordonnance";
 }
-<h1 class="h3">@ViewData["Title"]</h1>
-<p class="text-muted">@Model.Patient · Séance du @Model.DateSeance.ToString("dd/MM/yyyy à HH:mm")</p>
 @if (Model.Catalogue.Count == 0)
 {
     <p class="alert alert-info">Le catalogue est vide. Contactez l’administrateur pour ajouter des médicaments.</p>
@@ -11,7 +13,8 @@
 }
 else
 {
-    <form asp-action="Rediger" method="post" id="ordonnance">
+    <form asp-action="Rediger" method="post" id="ordonnance" class="hf-form">
+        <h2 class="hf-heading"><svg aria-hidden="true"><use href="@Url.Content("~/images/horizon.svg")#ordonnance" /></svg>Prescription</h2>
         <input type="hidden" asp-for="ConsultationId" />
         <input type="hidden" asp-for="OrdonnanceId" />
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -35,7 +38,7 @@ else
                     <div class="row g-3">
                         <div class="col-lg-6">
                             <label asp-for="Lignes[i].MedicamentId" class="form-label">Présentation</label>
-                            <select asp-for="Lignes[i].MedicamentId" class="form-select" required>
+                            <select asp-for="Lignes[i].MedicamentId" class="form-select choix-medicament" required>
                                 <option value="">Choisir un médicament</option>
                                 @foreach (var m in Model.Catalogue)
                                 {
@@ -72,7 +75,7 @@ else
             <textarea asp-for="Remarques" class="form-control" maxlength="500" rows="2"></textarea>
             <span asp-validation-for="Remarques" class="text-danger"></span>
         </div>
-        <div class="d-flex flex-wrap gap-2">
+        <div class="hf-actions">
             @if (Model.Alertes.Count > 0)
             {
                 <button type="submit" id="confirmer-classes" name="confirmation" value="@Model.SelectionAConfirmer"
@@ -84,5 +87,6 @@ else
     </form>
 }
 @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
     <script src="~/js/ordonnance.js" asp-append-version="true"></script>
 }

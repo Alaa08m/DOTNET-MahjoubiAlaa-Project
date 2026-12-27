@@ -1,23 +1,21 @@
 ﻿@model MahjoubiAlaa_MVC.ViewModels.RendezVousFormViewModel
 @{
+    Layout = "_LayoutFiche";
+    var retour = Url.Action("Index", Model.RetourAuPlanning());
+    ViewData["RetourFiche"] = retour;
     ViewData["Title"] = "Modifier le rendez-vous";
 }
+<form asp-action="Edit" method="post" class="hf-form">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="RendezVousId" />
 
-<h1 class="h3 mb-3">Modifier le rendez-vous</h1>
+    <partial name="_RendezVousFields" model="Model" />
 
-<div class="row">
-    <div class="col-md-7">
-        <form asp-action="Edit" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="RendezVousId" />
-
-            <partial name="_RendezVousFields" model="Model" />
-
-            <button type="submit" class="btn btn-primary">Enregistrer</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
-        </form>
+    <div class="hf-actions">
+        <a href="@retour" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
     </div>
-</div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

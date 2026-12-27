@@ -1,6 +1,11 @@
 ﻿@model MahjoubiAlaa_MVC.ViewModels.LoginViewModel
 @{
     ViewData["Title"] = "Connexion";
+    ViewData["ConnexionSynapse"] = true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/connexion.css" asp-append-version="true" />
 }
 
 @if (TempData["CompteModifie"] != null)
@@ -8,33 +13,67 @@
     <div class="alert alert-info" role="status">@TempData["CompteModifie"]</div>
 }
 
-<div class="row justify-content-center mt-4">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h2 class="h4 mb-3 text-center">Connexion au cabinet</h2>
+<div class="row justify-content-center synapse-acces">
+    <div class="col-12 synapse-formulaire">
+        <div class="card">
+            <div class="hz-hero">
+                <partial name="_PaysageHorizon" />
+                <div class="synapse-accueil">
+                    <partial name="_MarqueSynapse" />
+                </div>
+            </div>
+            <div class="card-body">
+                <h1 class="h4 mb-4">Connexion au cabinet</h1>
 
                 <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
                     <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" autocomplete="username" />
+                        <label asp-for="Email" class="form-label">Adresse e-mail</label>
+                        <div class="hz-identifiant">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="14" rx="3" />
+                                <path d="m4 7 8 6 8-6" />
+                            </svg>
+                            <input asp-for="Email" class="form-control" autocomplete="username" />
+                        </div>
                         <span asp-validation-for="Email" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
                         <label asp-for="MotDePasse" class="form-label"></label>
-                        <input asp-for="MotDePasse" class="form-control" autocomplete="current-password" />
+                        <div class="hz-identifiant">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="4" y="10" width="16" height="11" rx="3" />
+                                <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2" />
+                            </svg>
+                            <input asp-for="MotDePasse" class="form-control" autocomplete="current-password" />
+                        </div>
                         <span asp-validation-for="MotDePasse" class="text-danger"></span>
                     </div>
 
-                    <div class="form-check mb-3">
-                        <input asp-for="SeSouvenir" class="form-check-input" />
-                        <label asp-for="SeSouvenir" class="form-check-label"></label>
+                    <div class="hz-memo">
+                        <label asp-for="SeSouvenir"></label>
+                        <div class="hz-aide-session">
+                            <button type="button" aria-label="Précautions sur un poste partagé"
+                                    aria-describedby="conseil-session" hidden>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M12 11v5M12 7.8v.4" />
+                                </svg>
+                            </button>
+                            <span id="conseil-session" role="tooltip">
+                                Sur un ordinateur partagé, laissez cette option désactivée pour éviter qu’une autre personne accède à votre compte.
+                            </span>
+                        </div>
+                        <input asp-for="SeSouvenir" role="switch" class="hz-interrupteur"
+                               aria-describedby="conseil-session" />
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+                    <button type="submit" class="btn btn-primary w-100">
+                        Se connecter
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+                    </button>
                 </form>
             </div>
         </div>
@@ -43,4 +82,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/connexion.js" asp-append-version="true"></script>
 }

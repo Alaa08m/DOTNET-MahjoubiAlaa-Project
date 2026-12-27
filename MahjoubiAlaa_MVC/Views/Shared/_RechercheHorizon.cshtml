@@ -1,0 +1,26 @@
+@model MahjoubiAlaa_MVC.ViewModels.RechercheHorizon
+<form asp-action="Index" method="get" class="sc-panel sc-tools hr-tools" role="search">
+    @if (Model.PatientId.HasValue)
+    {
+        <input type="hidden" name="patientId" value="@Model.PatientId" />
+    }
+    <div class="sc-search">
+        <input type="search" class="form-control" name="recherche" value="@Model.Texte"
+               placeholder="@Model.Indice" aria-label="@Model.Indice" maxlength="200" />
+        @if (Model.Choix != null)
+        {
+            <select name="filtre" class="form-select" aria-label="@Model.LibelleFiltre" data-filtre-horizon>
+                <option value="">@Model.LibelleFiltre</option>
+                @foreach (var choix in Model.Choix)
+                {
+                    <option value="@choix.Value" selected="@(choix.Value == Model.Filtre)">@choix.Text</option>
+                }
+            </select>
+        }
+        <button class="btn btn-outline-primary" type="submit">Rechercher</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Texte) || !string.IsNullOrEmpty(Model.Filtre))
+        {
+            <a class="sc-link" asp-action="Index" asp-route-patientId="@Model.PatientId">Effacer</a>
+        }
+    </div>
+</form>
