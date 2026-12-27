@@ -28,6 +28,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Paiement> Paiements { get; set; }
     public DbSet<AuditLog> AuditLogs { get; set; }
 
+    // Appeler dans une transaction. Les écritures d'une séance et de son rendez-vous
+    // prennent le même verrou SQL Server avant de lire l'affectation courante.
+    public Task VerrouillerRendezVousAsync(int id) =>
+        Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT RendezVousId FROM [RendezVous] WITH (UPDLOCK) WHERE RendezVousId = {id}");
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);   // configure les tables Identity

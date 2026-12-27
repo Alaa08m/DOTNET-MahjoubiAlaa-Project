@@ -7,6 +7,7 @@ public class ConsultationFormViewModel
 {
     public int ConsultationId { get; set; }
     public int RendezVousId { get; set; }
+    public int PatientId { get; set; }
 
     [StringLength(300)]
     public string? Motif { get; set; }

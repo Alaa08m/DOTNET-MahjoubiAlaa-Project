@@ -39,11 +39,3 @@
     <input asp-for="Motif" class="form-control" />
     <span asp-validation-for="Motif" class="text-danger"></span>
 </div>
-
-@if (Model.RendezVousId != 0)
-{
-    <div class="mb-3">
-        <label asp-for="Statut" class="form-label"></label>
-        <select asp-for="Statut" asp-items="Html.GetEnumSelectList<StatutRendezVous>()" class="form-select"></select>
-    </div>
-}

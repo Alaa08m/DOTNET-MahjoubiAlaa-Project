@@ -93,7 +93,7 @@ else
                             @{
                                 var suivants = RendezVousService.StatutsSuivants(r.Statut);
                             }
-                            @if (suivants.Any())
+                            @if (suivants.Any() && !Model.AvecSeance.Contains(r.RendezVousId))
                             {
                                 <form asp-action="ChangerStatut" method="post" class="d-inline">
                                     <input type="hidden" name="id" value="@r.RendezVousId" />
@@ -120,7 +120,7 @@ else
                                 <a asp-controller="Consultations" asp-action="Create" asp-route-rendezVousId="@r.RendezVousId"
                                    class="btn btn-sm btn-primary">Séance</a>
                             }
-                            @if (peutGerer)
+                            @if (peutGerer && suivants.Any() && !Model.AvecSeance.Contains(r.RendezVousId))
                             {
                                 <a asp-action="Edit" asp-route-id="@r.RendezVousId" class="btn btn-sm btn-outline-primary">Modifier</a>
                             }

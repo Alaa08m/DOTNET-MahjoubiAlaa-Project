@@ -93,15 +93,25 @@ public class ConsultationsController : Controller
         }
 
         RemplirEntete(rdv);
-        return View(new ConsultationFormViewModel { RendezVousId = rdv.RendezVousId, Motif = rdv.Motif });
+        return View(new ConsultationFormViewModel
+        {
+            RendezVousId = rdv.RendezVousId, PatientId = rdv.PatientId, Motif = rdv.Motif
+        });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ConsultationFormViewModel model)
     {
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        await _context.VerrouillerRendezVousAsync(model.RendezVousId);
         var rdv = await RendezVousDuPsychiatreAsync(model.RendezVousId);
         if (rdv == null) return NotFound();
+        if (rdv.PatientId != model.PatientId)
+        {
+            TempData["Erreur"] = "Le patient de ce rendez-vous a changé. Vérifiez le planning.";
+            return RedirectToAction("Index", "RendezVous", new { date = rdv.DateHeure.ToString("yyyy-MM-dd") });
+        }
 
         if (await _context.Consultations.AnyAsync(c => c.RendezVousId == rdv.RendezVousId))
         {
@@ -137,6 +147,7 @@ public class ConsultationsController : Controller
             rdv.Statut = StatutRendezVous.Termine;
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         TempData["Succes"] = "Séance enregistrée avec succès.";
         return RedirectToAction(nameof(Details), new { id = seance.ConsultationId });

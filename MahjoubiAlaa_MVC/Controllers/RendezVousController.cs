@@ -70,7 +70,7 @@ public class RendezVousController : Controller
         if (model.PatientId.HasValue)
         {
             var patient = await _context.Patients.FindAsync(model.PatientId.Value);
-            if (patient == null || (patient.Archive && model.RendezVousId == 0))
+            if (patient == null || patient.Archive)
                 ModelState.AddModelError(nameof(model.PatientId), "Patient introuvable ou archivé.");
         }
 
@@ -79,8 +79,7 @@ public class RendezVousController : Controller
             ModelState.AddModelError(nameof(model.PsychiatreId), "Psychiatre introuvable.");
 
         // Contrôle des conflits seulement si le reste est valide
-        if (ModelState.IsValid && model.DateHeure.HasValue && model.PsychiatreId.HasValue
-            && model.Statut != StatutRendezVous.Annule)
+        if (ModelState.IsValid && model.DateHeure.HasValue && model.PsychiatreId.HasValue)
         {
             int duree = RendezVousService.DureePourType(model.TypeSeance);
             var conflit = await _service.TrouverConflitAsync(
@@ -109,6 +108,9 @@ public class RendezVousController : Controller
             query = query.Where(r => r.PsychiatreId == psychiatreId.Value);
 
         var rendezVous = await query.OrderBy(r => r.DateHeure).ToListAsync();
+        // Ne récupérer que les identifiants, sans les observations ni les notes.
+        var avecSeance = await query.Where(r => r.Consultation != null)
+            .Select(r => r.RendezVousId).ToListAsync();
 
         if (!estPsychiatre)
             await ChargerPsychiatresAsync(psychiatreId);
@@ -117,7 +119,8 @@ public class RendezVousController : Controller
         {
             Date = jour,
             PsychiatreId = estPsychiatre ? null : psychiatreId,
-            RendezVous = rendezVous
+            RendezVous = rendezVous,
+            AvecSeance = avecSeance.ToHashSet()
         });
     }
 
@@ -135,6 +138,7 @@ public class RendezVousController : Controller
     [Authorize(Roles = "Administrateur,Secretaire")]
     public async Task<IActionResult> Create(RendezVousFormViewModel model)
     {
+        model.RendezVousId = 0;
         await ValiderAsync(model);
 
         if (!ModelState.IsValid)
@@ -162,6 +166,16 @@ public class RendezVousController : Controller
         return RedirectToAction(nameof(Index), new { date = rdv.DateHeure.ToString("yyyy-MM-dd") });
     }
 
+    private async Task<bool> EstVerrouilleAsync(RendezVous rdv) =>
+        RendezVousService.StatutsSuivants(rdv.Statut).Length == 0 ||
+        await _context.Consultations.AnyAsync(c => c.RendezVousId == rdv.RendezVousId);
+
+    private IActionResult RetourPlanning(RendezVous rdv)
+    {
+        TempData["Erreur"] = "Ce rendez-vous est clôturé ou possède déjà une séance. Modification impossible.";
+        return RedirectToAction(nameof(Index), new { date = rdv.DateHeure.ToString("yyyy-MM-dd") });
+    }
+
     // Modification : Administrateur et Secrétaire
     [Authorize(Roles = "Administrateur,Secretaire")]
     public async Task<IActionResult> Edit(int? id)
@@ -170,6 +184,7 @@ public class RendezVousController : Controller
 
         var rdv = await RendezVousAccessibles().FirstOrDefaultAsync(r => r.RendezVousId == id);
         if (rdv == null) return NotFound();
+        if (await EstVerrouilleAsync(rdv)) return RetourPlanning(rdv);
 
         await ChargerPatientsAsync(rdv.PatientId);
         await ChargerPsychiatresAsync(rdv.PsychiatreId);
@@ -181,8 +196,7 @@ public class RendezVousController : Controller
             PsychiatreId = rdv.PsychiatreId,
             DateHeure = rdv.DateHeure,
             TypeSeance = rdv.TypeSeance,
-            Motif = rdv.Motif,
-            Statut = rdv.Statut
+            Motif = rdv.Motif
         });
     }
 
@@ -193,8 +207,12 @@ public class RendezVousController : Controller
     {
         if (id != model.RendezVousId) return NotFound();
 
+        // Garder le verrou SQL jusqu'à la sauvegarde, même si le formulaire était déjà ouvert.
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        await _context.VerrouillerRendezVousAsync(id);
         var rdv = await RendezVousAccessibles().FirstOrDefaultAsync(r => r.RendezVousId == id);
         if (rdv == null) return NotFound();
+        if (await EstVerrouilleAsync(rdv)) return RetourPlanning(rdv);
 
         await ValiderAsync(model, rdv.DateHeure);
 
@@ -211,9 +229,9 @@ public class RendezVousController : Controller
         rdv.TypeSeance = model.TypeSeance;
         rdv.DureeMinutes = RendezVousService.DureePourType(model.TypeSeance);
         rdv.Motif = model.Motif;
-        rdv.Statut = model.Statut;
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         TempData["Succes"] = "Rendez-vous modifié avec succès.";
         return RedirectToAction(nameof(Index), new { date = rdv.DateHeure.ToString("yyyy-MM-dd") });
@@ -224,10 +242,13 @@ public class RendezVousController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ChangerStatut(int id, StatutRendezVous statut, int? psychiatreId)
     {
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        await _context.VerrouillerRendezVousAsync(id);
         var rdv = await RendezVousAccessibles().FirstOrDefaultAsync(r => r.RendezVousId == id);
         if (rdv == null) return NotFound();
+        if (await EstVerrouilleAsync(rdv)) return RetourPlanning(rdv);
 
-        if (!RendezVousService.StatutsSuivants(rdv.Statut).Contains(statut))
+        if (!ModelState.IsValid || !RendezVousService.StatutsSuivants(rdv.Statut).Contains(statut))
         {
             TempData["Erreur"] = "Ce changement de statut n'est pas autorisé.";
         }
@@ -235,6 +256,7 @@ public class RendezVousController : Controller
         {
             rdv.Statut = statut;
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
             TempData["Succes"] = $"Statut mis à jour : {statut.Libelle()}.";
         }
 

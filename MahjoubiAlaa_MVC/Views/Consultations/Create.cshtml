@@ -15,6 +15,7 @@
         <form asp-action="Create" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="RendezVousId" />
+            <input type="hidden" asp-for="PatientId" />
 
             <partial name="_ConsultationFields" model="Model" />
 

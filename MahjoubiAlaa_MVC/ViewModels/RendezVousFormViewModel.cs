@@ -26,6 +26,4 @@ public class RendezVousFormViewModel
 
     [StringLength(300)]
     public string? Motif { get; set; }
-
-    public StatutRendezVous Statut { get; set; } = StatutRendezVous.Planifie;
 }
