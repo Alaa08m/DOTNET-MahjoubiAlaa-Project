@@ -1,0 +1,60 @@
+﻿@using MahjoubiAlaa_MVC.Models
+@model IEnumerable<MahjoubiAlaa_MVC.Entity.Consultation>
+@{
+    ViewData["Title"] = "Séances";
+}
+
+<h1 class="h3 mb-3">Mes séances</h1>
+
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success">@TempData["Succes"]</div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger">@TempData["Erreur"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Aucune séance enregistrée. Ouvre le planning et clique sur « Séance » à côté d'un rendez-vous.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Patient</th>
+                    <th>Type</th>
+                    <th>Motif</th>
+                    <th>Risque</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    string badge = c.NiveauRisque switch
+                    {
+                        NiveauRisque.Faible => "bg-success",
+                        NiveauRisque.Modere => "bg-warning text-dark",
+                        _ => "bg-danger"
+                    };
+                    <tr>
+                        <td>@c.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@c.RendezVous.Patient.Nom @c.RendezVous.Patient.Prenom</td>
+                        <td>@c.RendezVous.TypeSeance.Libelle()</td>
+                        <td>@c.Motif</td>
+                        <td><span class="badge @badge">@c.NiveauRisque.Libelle()</span></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@c.ConsultationId" class="btn btn-sm btn-outline-secondary">Détail</a>
+                            <a asp-action="Edit" asp-route-id="@c.ConsultationId" class="btn btn-sm btn-outline-primary">Modifier</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

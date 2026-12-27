@@ -1,0 +1,90 @@
+﻿@model MahjoubiAlaa_MVC.ViewModels.PatientFormViewModel
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Nom" class="form-label"></label>
+        <input asp-for="Nom" class="form-control" />
+        <span asp-validation-for="Nom" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Prenom" class="form-label"></label>
+        <input asp-for="Prenom" class="form-control" />
+        <span asp-validation-for="Prenom" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Cin" class="form-label"></label>
+        <input asp-for="Cin" class="form-control" />
+        <span asp-validation-for="Cin" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DateNaissance" class="form-label"></label>
+        <input asp-for="DateNaissance" class="form-control" />
+        <span asp-validation-for="DateNaissance" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Sexe" class="form-label"></label>
+        <select asp-for="Sexe" class="form-select">
+            <option value="">-- Choisir --</option>
+            <option value="Homme">Homme</option>
+            <option value="Femme">Femme</option>
+        </select>
+        <span asp-validation-for="Sexe" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Telephone" class="form-label"></label>
+        <input asp-for="Telephone" class="form-control" />
+        <span asp-validation-for="Telephone" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="PersonneAContacter" class="form-label"></label>
+        <input asp-for="PersonneAContacter" class="form-control" />
+        <span asp-validation-for="PersonneAContacter" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Adresse" class="form-label"></label>
+    <input asp-for="Adresse" class="form-control" />
+    <span asp-validation-for="Adresse" class="text-danger"></span>
+</div>
+
+@if (!User.IsInRole("Psychiatre"))
+{
+    <div class="mb-3">
+        <label asp-for="PsychiatreId" class="form-label"></label>
+        <select asp-for="PsychiatreId" asp-items="ViewBag.Psychiatres" class="form-select">
+            <option value="">-- Choisir un psychiatre --</option>
+        </select>
+        <span asp-validation-for="PsychiatreId" class="text-danger"></span>
+    </div>
+}
+
+<div class="form-check mb-3">
+    <input asp-for="ConsentementDonnees" class="form-check-input" />
+    <label asp-for="ConsentementDonnees" class="form-check-label"></label>
+</div>
+
+@if (User.IsInRole("Psychiatre"))
+{
+    <hr />
+    <h2 class="h5">Dossier clinique (confidentiel)</h2>
+
+    <div class="mb-3">
+        <label asp-for="AntecedentsPersonnels" class="form-label"></label>
+        <textarea asp-for="AntecedentsPersonnels" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="AntecedentsFamiliaux" class="form-label"></label>
+        <textarea asp-for="AntecedentsFamiliaux" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Allergies" class="form-label"></label>
+        <textarea asp-for="Allergies" class="form-control" rows="2"></textarea>
+    </div>
+}

@@ -1,0 +1,16 @@
+﻿@model MahjoubiAlaa_MVC.Entity.Specialite
+@{
+    ViewData["Title"] = "Supprimer la spécialité";
+}
+
+<h1 class="h3 mb-3">Supprimer la spécialité</h1>
+
+<div class="alert alert-warning">
+    Voulez-vous vraiment supprimer la spécialité <strong>@Model.Nom</strong> ?
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="SpecialiteId" />
+    <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+</form>

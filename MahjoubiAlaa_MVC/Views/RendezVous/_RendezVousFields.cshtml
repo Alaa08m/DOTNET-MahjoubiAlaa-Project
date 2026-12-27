@@ -1,0 +1,49 @@
+﻿@using MahjoubiAlaa_MVC.Models
+@model MahjoubiAlaa_MVC.ViewModels.RendezVousFormViewModel
+
+<div class="mb-3">
+    <label asp-for="PatientId" class="form-label"></label>
+    <select asp-for="PatientId" asp-items="ViewBag.Patients" class="form-select">
+        <option value="">-- Choisir un patient --</option>
+    </select>
+    <span asp-validation-for="PatientId" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="PsychiatreId" class="form-label"></label>
+    <select asp-for="PsychiatreId" asp-items="ViewBag.Psychiatres" class="form-select">
+        <option value="">-- Choisir un psychiatre --</option>
+    </select>
+    <span asp-validation-for="PsychiatreId" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="DateHeure" class="form-label"></label>
+        <input asp-for="DateHeure" class="form-control" />
+        <span asp-validation-for="DateHeure" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="TypeSeance" class="form-label"></label>
+        <select asp-for="TypeSeance" asp-items="Html.GetEnumSelectList<TypeSeance>()" class="form-select"></select>
+        <span asp-validation-for="TypeSeance" class="text-danger"></span>
+    </div>
+</div>
+
+<p class="text-muted small">
+    Durée selon le type : première consultation 60 min, psychothérapie 45 min, suivi 30 min, urgence 30 min.
+</p>
+
+<div class="mb-3">
+    <label asp-for="Motif" class="form-label"></label>
+    <input asp-for="Motif" class="form-control" />
+    <span asp-validation-for="Motif" class="text-danger"></span>
+</div>
+
+@if (Model.RendezVousId != 0)
+{
+    <div class="mb-3">
+        <label asp-for="Statut" class="form-label"></label>
+        <select asp-for="Statut" asp-items="Html.GetEnumSelectList<StatutRendezVous>()" class="form-select"></select>
+    </div>
+}

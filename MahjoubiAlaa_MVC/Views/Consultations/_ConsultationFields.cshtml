@@ -1,0 +1,40 @@
+﻿@using MahjoubiAlaa_MVC.Models
+@model MahjoubiAlaa_MVC.ViewModels.ConsultationFormViewModel
+
+<div class="mb-3">
+    <label asp-for="Motif" class="form-label"></label>
+    <input asp-for="Motif" class="form-control" />
+    <span asp-validation-for="Motif" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Observations" class="form-label"></label>
+    <textarea asp-for="Observations" class="form-control" rows="5"></textarea>
+    <span asp-validation-for="Observations" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Humeur" class="form-label"></label>
+        <input asp-for="Humeur" class="form-control" placeholder="Ex : anxieuse, stable, irritable" />
+        <span asp-validation-for="Humeur" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="NiveauRisque" class="form-label"></label>
+        <select asp-for="NiveauRisque" asp-items="Html.GetEnumSelectList<NiveauRisque>()" class="form-select"></select>
+        <span asp-validation-for="NiveauRisque" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="PlanSuite" class="form-label"></label>
+    <textarea asp-for="PlanSuite" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="PlanSuite" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="NotesPrivees" class="form-label"></label>
+    <textarea asp-for="NotesPrivees" class="form-control" rows="3"></textarea>
+    <div class="form-text">Visibles uniquement par vous.</div>
+    <span asp-validation-for="NotesPrivees" class="text-danger"></span>
+</div>

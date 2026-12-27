@@ -1,0 +1,24 @@
+﻿@model MahjoubiAlaa_MVC.ViewModels.PatientFormViewModel
+@{
+    ViewData["Title"] = "Modifier le patient";
+}
+
+<h1 class="h3 mb-3">Modifier le patient</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="PatientId" />
+
+            <partial name="_PatientFields" model="Model" />
+
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

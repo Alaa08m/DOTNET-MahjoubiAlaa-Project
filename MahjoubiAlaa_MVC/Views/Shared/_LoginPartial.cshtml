@@ -1,0 +1,24 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using MahjoubiAlaa_MVC.Entity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav ms-auto">
+@if (SignInManager.IsSignedIn(User))
+{
+    <li class="nav-item d-flex align-items-center me-2">
+        <span class="navbar-text">@UserManager.GetUserName(User)</span>
+    </li>
+    <li class="nav-item">
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Déconnexion</button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Account" asp-action="Login">Connexion</a>
+    </li>
+}
+</ul>

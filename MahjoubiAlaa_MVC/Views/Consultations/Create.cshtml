@@ -1,0 +1,29 @@
+﻿@model MahjoubiAlaa_MVC.ViewModels.ConsultationFormViewModel
+@{
+    ViewData["Title"] = "Nouvelle séance";
+}
+
+<h1 class="h3 mb-2">Nouvelle séance</h1>
+<p class="text-muted">
+    Patient : <strong>@ViewBag.Patient</strong> |
+    Rendez-vous : @(((DateTime)ViewBag.DateRdv).ToString("dd/MM/yyyy HH:mm")) |
+    @ViewBag.TypeSeance
+</p>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="RendezVousId" />
+
+            <partial name="_ConsultationFields" model="Model" />
+
+            <button type="submit" class="btn btn-primary">Enregistrer la séance</button>
+            <a asp-controller="RendezVous" asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

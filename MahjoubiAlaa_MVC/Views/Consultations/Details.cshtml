@@ -1,0 +1,58 @@
+﻿@using MahjoubiAlaa_MVC.Models
+@model MahjoubiAlaa_MVC.Entity.Consultation
+@{
+    ViewData["Title"] = "Séance";
+    string badge = Model.NiveauRisque switch
+    {
+        NiveauRisque.Faible => "bg-success",
+        NiveauRisque.Modere => "bg-warning text-dark",
+        _ => "bg-danger"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Séance du @Model.Date.ToString("dd/MM/yyyy HH:mm")</h1>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.ConsultationId" class="btn btn-primary">Modifier</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Retour</a>
+    </div>
+</div>
+
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success">@TempData["Succes"]</div>
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Patient</dt>
+            <dd class="col-sm-9">@Model.RendezVous.Patient.Prenom @Model.RendezVous.Patient.Nom</dd>
+            <dt class="col-sm-3">Type de séance</dt>
+            <dd class="col-sm-9">@Model.RendezVous.TypeSeance.Libelle()</dd>
+            <dt class="col-sm-3">Motif</dt>
+            <dd class="col-sm-9">@Model.Motif</dd>
+            <dt class="col-sm-3">Humeur</dt>
+            <dd class="col-sm-9">@Model.Humeur</dd>
+            <dt class="col-sm-3">Niveau de risque</dt>
+            <dd class="col-sm-9"><span class="badge @badge">@Model.NiveauRisque.Libelle()</span></dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Observations cliniques</div>
+    <div class="card-body" style="white-space: pre-line">@Model.Observations</div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Plan de suite</div>
+    <div class="card-body" style="white-space: pre-line">@(string.IsNullOrWhiteSpace(Model.PlanSuite) ? "Non renseigné" : Model.PlanSuite)</div>
+</div>
+
+<div class="card mb-3 border-warning">
+    <div class="card-header">Notes privées</div>
+    <div class="card-body" style="white-space: pre-line">@(string.IsNullOrWhiteSpace(Model.NotesPrivees) ? "Aucune note" : Model.NotesPrivees)</div>
+</div>
+
+<p class="text-muted">Les diagnostics et les évaluations de cette séance s'afficheront ici dans la prochaine étape.</p>

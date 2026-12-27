@@ -1,0 +1,17 @@
+﻿@model MahjoubiAlaa_MVC.Entity.Psychiatre
+@{
+    ViewData["Title"] = "Supprimer le psychiatre";
+}
+
+<h1 class="h3 mb-3">Supprimer le psychiatre</h1>
+
+<div class="alert alert-warning">
+    Voulez-vous vraiment supprimer <strong>@Model.Prenom @Model.Nom</strong>
+    (@Model.Specialite.Nom) ? Son compte de connexion sera aussi supprimé.
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="PsychiatreId" />
+    <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+</form>

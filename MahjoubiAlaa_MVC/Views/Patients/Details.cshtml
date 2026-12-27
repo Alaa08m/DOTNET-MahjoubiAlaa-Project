@@ -1,0 +1,59 @@
+﻿@model MahjoubiAlaa_MVC.Entity.Patient
+@{
+    ViewData["Title"] = "Dossier patient";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">
+        @Model.Prenom @Model.Nom
+        @if (Model.Archive)
+        {
+            <span class="badge bg-secondary">Archivé</span>
+        }
+    </h1>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.PatientId" class="btn btn-primary">Modifier</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Retour à la liste</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Fiche administrative</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">CIN</dt>
+            <dd class="col-sm-8">@Model.Cin</dd>
+            <dt class="col-sm-4">Date de naissance</dt>
+            <dd class="col-sm-8">@Model.DateNaissance.ToString("dd/MM/yyyy")</dd>
+            <dt class="col-sm-4">Sexe</dt>
+            <dd class="col-sm-8">@Model.Sexe</dd>
+            <dt class="col-sm-4">Téléphone</dt>
+            <dd class="col-sm-8">@Model.Telephone</dd>
+            <dt class="col-sm-4">Adresse</dt>
+            <dd class="col-sm-8">@Model.Adresse</dd>
+            <dt class="col-sm-4">Personne à contacter</dt>
+            <dd class="col-sm-8">@Model.PersonneAContacter</dd>
+            <dt class="col-sm-4">Psychiatre référent</dt>
+            <dd class="col-sm-8">@Model.Psychiatre.Prenom @Model.Psychiatre.Nom</dd>
+            <dt class="col-sm-4">Consentement données</dt>
+            <dd class="col-sm-8">@(Model.ConsentementDonnees ? "Oui" : "Non")</dd>
+        </dl>
+    </div>
+</div>
+
+@if (User.IsInRole("Psychiatre"))
+{
+    <div class="card mb-3 border-warning">
+        <div class="card-header">Dossier clinique (confidentiel)</div>
+        <div class="card-body">
+            <h6>Antécédents personnels</h6>
+            <p style="white-space: pre-line">@(string.IsNullOrWhiteSpace(Model.AntecedentsPersonnels) ? "Non renseigné" : Model.AntecedentsPersonnels)</p>
+            <h6>Antécédents familiaux</h6>
+            <p style="white-space: pre-line">@(string.IsNullOrWhiteSpace(Model.AntecedentsFamiliaux) ? "Non renseigné" : Model.AntecedentsFamiliaux)</p>
+            <h6>Allergies</h6>
+            <p style="white-space: pre-line" class="mb-0">@(string.IsNullOrWhiteSpace(Model.Allergies) ? "Non renseigné" : Model.Allergies)</p>
+        </div>
+    </div>
+}
+
+<p class="text-muted">Les rendez-vous, séances, évaluations et ordonnances s'afficheront ici quand ces modules seront créés.</p>
