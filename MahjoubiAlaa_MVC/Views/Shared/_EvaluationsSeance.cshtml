@@ -1,0 +1,62 @@
+@model MahjoubiAlaa_MVC.ViewModels.EvaluationsSeance
+@if (TempData["ErreurEvaluation"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErreurEvaluation"]</div>
+}
+<section class="card mb-3">
+    <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+        <span>Évaluations</span>
+        @if (Model.EstReferent)
+        {
+            <a asp-controller="Evaluations" asp-action="Historique" asp-route-patientId="@Model.PatientId"
+               class="btn btn-sm btn-outline-primary">Historique du patient</a>
+        }
+    </div>
+    <div class="card-body">
+        @if (Model.Lignes.Count == 0)
+        {
+            <p class="text-muted">Aucun score enregistré pour cette séance.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Échelle</th><th>Score</th><th>Interprétation indicative</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var v in Model.Lignes)
+                    {
+                        <tr>
+                            <th scope="row">@v.Nom</th>
+                            <td>@v.Score <small class="text-muted">(@v.Minimum à @v.Maximum)</small></td>
+                            <td>@(v.Interpretation ?? "Non renseignée")</td>
+                            <td class="text-end">
+                                <a asp-controller="Evaluations" asp-action="Saisie" asp-route-consultationId="@Model.ConsultationId"
+                                   asp-route-echelleId="@v.EchelleId" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        @if (Model.Disponibles.Count > 0)
+        {
+            <form asp-controller="Evaluations" asp-action="Saisie" method="get" class="d-flex flex-wrap gap-2">
+                <input type="hidden" name="consultationId" value="@Model.ConsultationId" />
+                <label class="visually-hidden" for="echelleId">Échelle</label>
+                <select name="echelleId" id="echelleId" class="form-select w-auto" required>
+                    <option value="">Choisir une échelle</option>
+                    @foreach (var option in Model.Disponibles)
+                    {
+                        <option value="@option.Value">@option.Text</option>
+                    }
+                </select>
+                <button class="btn btn-primary">Saisir un score</button>
+            </form>
+        }
+        else if (Model.Lignes.Count == 0)
+        {
+            <p class="mb-0">Le catalogue est vide. Contactez l’administrateur.</p>
+        }
+    </div>
+</section>

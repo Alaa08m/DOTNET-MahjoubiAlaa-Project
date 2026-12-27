@@ -43,9 +43,10 @@ public class RendezVousController : Controller
         return query;
     }
 
-    private async Task ChargerPsychiatresAsync(int? selection = null)
+    private async Task ChargerPsychiatresAsync(int? selection = null, bool historique = false)
     {
-        var psychiatres = await _context.Psychiatres
+        var liste = historique ? _context.Psychiatres.AsQueryable() : _context.PsychiatresActifs();
+        var psychiatres = await liste
             .OrderBy(p => p.Nom)
             .Select(p => new { p.PsychiatreId, NomComplet = p.Prenom + " " + p.Nom })
             .ToListAsync();
@@ -75,8 +76,8 @@ public class RendezVousController : Controller
         }
 
         if (model.PsychiatreId.HasValue &&
-            !await _context.Psychiatres.AnyAsync(p => p.PsychiatreId == model.PsychiatreId.Value))
-            ModelState.AddModelError(nameof(model.PsychiatreId), "Psychiatre introuvable.");
+            !await _context.PsychiatresActifs().AnyAsync(p => p.PsychiatreId == model.PsychiatreId.Value))
+            ModelState.AddModelError(nameof(model.PsychiatreId), "Choisissez un psychiatre actif.");
 
         // Contrôle des conflits seulement si le reste est valide
         if (ModelState.IsValid && model.DateHeure.HasValue && model.PsychiatreId.HasValue)
@@ -113,7 +114,7 @@ public class RendezVousController : Controller
             .Select(r => r.RendezVousId).ToListAsync();
 
         if (!estPsychiatre)
-            await ChargerPsychiatresAsync(psychiatreId);
+            await ChargerPsychiatresAsync(psychiatreId, historique: true);
 
         return View(new PlanningViewModel
         {

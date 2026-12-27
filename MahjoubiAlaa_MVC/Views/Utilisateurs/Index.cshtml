@@ -1,0 +1,116 @@
+@using MahjoubiAlaa_MVC.ViewModels
+@model ListeUtilisateurs
+@{
+    ViewData["Title"] = "Utilisateurs et rôles";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Utilisateurs et rôles</h1>
+    <a asp-action="Edit" class="btn btn-primary">Ajouter un utilisateur</a>
+</div>
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success" role="status">@TempData["Succes"]</div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger" role="alert">@TempData["Erreur"]</div>
+}
+<form method="get" asp-action="Index" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-lg col-md-6">
+            <label class="form-label" for="recherche">Nom ou adresse e-mail</label>
+            <input class="form-control" type="search" id="recherche" name="recherche" value="@Model.Recherche" maxlength="256" />
+        </div>
+        <div class="col-lg-auto col-md-3">
+            <label class="form-label" for="role">Rôle</label>
+            <select id="role" name="role" class="form-select">
+                <option value="">Tous les rôles</option>
+                @foreach (var r in new[] { RolesCabinet.Admin, RolesCabinet.Psy, RolesCabinet.Accueil })
+                {
+                    <option value="@r" selected="@(r == Model.Role)">@RolesCabinet.Libelle(r)</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-auto col-md-3">
+            <label class="form-label" for="etat">État</label>
+            <select id="etat" name="etat" class="form-select">
+                <option value="">Tous</option>
+                <option value="actif" selected="@(Model.Etat == "actif")">Actifs</option>
+                <option value="inactif" selected="@(Model.Etat == "inactif")">Désactivés</option>
+            </select>
+        </div>
+        <div class="col-lg-auto">
+            <button class="btn btn-primary">Filtrer</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Effacer</a>
+        </div>
+    </div>
+</form>
+@if (Model.Total == 0)
+{
+    <p class="alert alert-info">Aucun compte ne correspond aux filtres.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Utilisateur</th><th>Rôle</th><th>État</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            @foreach (var compte in Model.Comptes)
+            {
+                <tr>
+                    <th scope="row">
+                        @compte.Nom
+                        @if (compte.Moi) { <span class="badge bg-primary">Vous</span> }
+                        <div class="small fw-normal text-muted">@compte.Email</div>
+                    </th>
+                    <td>@compte.Role</td>
+                    <td>
+                        @if (!compte.Actif) { <span class="badge bg-secondary">Désactivé</span> }
+                        else if (compte.Verrouille) { <span class="badge bg-warning text-dark">Verrouillé temporairement</span> }
+                        else { <span class="badge bg-success">Actif</span> }
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1 justify-content-end">
+                            <a asp-action="Edit" asp-route-id="@compte.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            @if (!compte.Moi)
+                            {
+                                <form asp-action="Etat" asp-route-id="@compte.Id" method="post"
+                                      onsubmit="return confirm('Confirmer le changement d’accès de ce compte ?')">
+                                    <input type="hidden" name="version" value="@compte.Version" />
+                                    <input type="hidden" name="actif" value="@(compte.Actif ? "false" : "true")" />
+                                    <button type="submit" class="btn btn-sm @(compte.Actif ? "btn-outline-secondary" : "btn-outline-success")">
+                                        @(compte.Actif ? "Désactiver" : "Réactiver")
+                                    </button>
+                                </form>
+                                <a asp-action="Delete" asp-route-id="@compte.Id" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <nav class="d-flex gap-3 mb-4" aria-label="Pages des utilisateurs">
+        <span class="me-auto">@Model.Total @(Model.Total == 1 ? "compte" : "comptes")</span>
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Index" asp-route-recherche="@Model.Recherche" asp-route-role="@Model.Role"
+               asp-route-etat="@Model.Etat" asp-route-numero="@(Model.Page - 1)">Précédent</a>
+        }
+        <span>Page @Model.Page sur @Model.Pages</span>
+        @if (Model.Page < Model.Pages)
+        {
+            <a asp-action="Index" asp-route-recherche="@Model.Recherche" asp-route-role="@Model.Role"
+               asp-route-etat="@Model.Etat" asp-route-numero="@(Model.Page + 1)">Suivant</a>
+        }
+    </nav>
+}
+<details class="card card-body mb-3">
+    <summary class="fw-semibold">Droits associés aux trois rôles</summary>
+    <dl class="mt-3 mb-0">
+        <dt>Administrateur</dt><dd>Comptes, catalogues, praticiens, dossiers administratifs, rendez-vous et factures.</dd>
+        <dt>Psychiatre</dt><dd>Suivi clinique de ses patients, séances, ordonnances, lecture des catalogues et de ses factures.</dd>
+        <dt>Secrétaire</dt><dd>Accueil, fiches administratives, planning, impression des ordonnances et encaissements.</dd>
+    </dl>
+</details>

@@ -36,17 +36,22 @@ public class PatientsController : Controller
         return query;
     }
 
-    private async Task ChargerPsychiatresAsync(int? selection = null)
+    private async Task ChargerPsychiatresAsync(int? selection = null, int? referentActuel = null)
     {
-        var psychiatres = await _context.Psychiatres
+        var psychiatres = await _context.PsychiatresActifs(referentActuel)
             .OrderBy(p => p.Nom)
             .Select(p => new { p.PsychiatreId, NomComplet = p.Prenom + " " + p.Nom })
             .ToListAsync();
         ViewBag.Psychiatres = new SelectList(psychiatres, "PsychiatreId", "NomComplet", selection);
     }
 
-    private async Task ValiderReglesAsync(PatientFormViewModel model)
+    private async Task ValiderReglesAsync(PatientFormViewModel model, int? referentActuel = null)
     {
+        if (!User.IsInRole("Psychiatre") && model.PsychiatreId.HasValue &&
+            !await _context.PsychiatresActifs(referentActuel).AnyAsync(p => p.PsychiatreId == model.PsychiatreId.Value))
+            ModelState.AddModelError(nameof(model.PsychiatreId), "Choisissez un psychiatre actif.");
+
+
         if (model.DateNaissance.HasValue && model.DateNaissance.Value.Date > DateTime.Today)
             ModelState.AddModelError(nameof(model.DateNaissance), "La date de naissance ne peut pas être dans le futur.");
 
@@ -177,7 +182,7 @@ public class PatientsController : Controller
             model.Allergies = patient.Allergies;
         }
 
-        await ChargerPsychiatresAsync(model.PsychiatreId);
+        await ChargerPsychiatresAsync(model.PsychiatreId, patient.PsychiatreId);
         return View(model);
     }
 
@@ -187,20 +192,20 @@ public class PatientsController : Controller
     {
         if (id != model.PatientId) return NotFound();
 
+        var patient = await PatientsAccessibles().FirstOrDefaultAsync(p => p.PatientId == id);
+        if (patient == null) return NotFound();
+
         bool estPsychiatre = User.IsInRole("Psychiatre");
         if (estPsychiatre)
             ModelState.Remove(nameof(model.PsychiatreId));   // un psychiatre ne change pas le référent
 
-        await ValiderReglesAsync(model);
+        await ValiderReglesAsync(model, patient.PsychiatreId);
 
         if (!ModelState.IsValid)
         {
-            await ChargerPsychiatresAsync(model.PsychiatreId);
+            await ChargerPsychiatresAsync(model.PsychiatreId, patient.PsychiatreId);
             return View(model);
         }
-
-        var patient = await PatientsAccessibles().FirstOrDefaultAsync(p => p.PatientId == id);
-        if (patient == null) return NotFound();
 
         AppliquerFicheAdministrative(patient, model);
 

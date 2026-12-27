@@ -3,6 +3,11 @@
     ViewData["Title"] = "Connexion";
 }
 
+@if (TempData["CompteModifie"] != null)
+{
+    <div class="alert alert-info" role="status">@TempData["CompteModifie"]</div>
+}
+
 <div class="row justify-content-center mt-4">
     <div class="col-md-5">
         <div class="card shadow-sm">

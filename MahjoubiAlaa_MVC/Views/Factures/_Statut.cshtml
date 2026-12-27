@@ -1,0 +1,10 @@
+@model string
+@{
+    var couleur = Model switch
+    {
+        "Payee" => "bg-success",
+        "Partielle" => "bg-warning text-dark",
+        _ => "bg-danger"
+    };
+}
+<span class="badge rounded-pill @couleur">@AffichageFacture.Libelle(Model)</span>

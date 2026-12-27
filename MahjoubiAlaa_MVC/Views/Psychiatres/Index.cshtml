@@ -1,11 +1,15 @@
 ﻿@model IEnumerable<MahjoubiAlaa_MVC.Entity.Psychiatre>
 @{
+    bool admin = User.IsInRole("Administrateur");
     ViewData["Title"] = "Psychiatres";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Psychiatres</h1>
-    <a asp-action="Create" class="btn btn-primary">Ajouter un psychiatre</a>
+    @if (admin)
+    {
+        <a asp-action="Create" class="btn btn-primary">Ajouter un psychiatre</a>
+    }
 </div>
 
 @if (TempData["Succes"] != null)
@@ -26,7 +30,7 @@
                 <th>Téléphone</th>
                 <th>Tarif</th>
                 <th>Horaires</th>
-                <th class="text-end">Actions</th>
+                @if (admin) { <th class="text-end">Actions</th> }
             </tr>
         </thead>
         <tbody>
@@ -38,10 +42,13 @@
                     <td>@item.Telephone</td>
                     <td>@item.TarifSeance.ToString("0.##") MAD</td>
                     <td>@item.Horaires</td>
-                    <td class="text-end">
-                        <a asp-action="Edit" asp-route-id="@item.PsychiatreId" class="btn btn-sm btn-outline-primary">Modifier</a>
-                        <a asp-action="Delete" asp-route-id="@item.PsychiatreId" class="btn btn-sm btn-outline-danger">Supprimer</a>
-                    </td>
+                    @if (admin)
+                    {
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@item.PsychiatreId" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            <a asp-action="Delete" asp-route-id="@item.PsychiatreId" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                        </td>
+                    }
                 </tr>
             }
         </tbody>

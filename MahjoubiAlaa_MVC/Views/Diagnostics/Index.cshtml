@@ -1,0 +1,40 @@
+@model IEnumerable<MahjoubiAlaa_MVC.Entity.Diagnostic>
+@{
+    ViewData["Title"] = "Diagnostics";
+    var admin = User.IsInRole("Administrateur");
+}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">Catalogue des diagnostics</h1>
+    @if (admin)
+    {
+        <a asp-action="Edit" asp-route-id="0" class="btn btn-primary">Ajouter un diagnostic</a>
+    }
+</div>
+@if (TempData["Succes"] != null) { <div class="alert alert-success">@TempData["Succes"]</div> }
+@if (TempData["Erreur"] != null) { <div class="alert alert-danger">@TempData["Erreur"]</div> }
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Code</th><th>Libellé</th><th>Catégorie</th>
+        @if (admin) { <th class="text-end">Actions</th> }
+        </tr></thead>
+        <tbody>
+        @foreach (var d in Model)
+        {
+            <tr>
+                <th scope="row">@d.Code</th><td>@d.Libelle</td><td>@d.Categorie</td>
+                @if (admin)
+                {
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@d.DiagnosticId" class="btn btn-sm btn-outline-primary">Modifier</a>
+                        <form asp-action="Delete" asp-route-id="@d.DiagnosticId" method="post" class="d-inline"
+                              onsubmit="return confirm('Supprimer ce diagnostic du catalogue ?')">
+                            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        </form>
+                    </td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (!Model.Any()) { <p class="text-muted">Le catalogue est vide.</p> }

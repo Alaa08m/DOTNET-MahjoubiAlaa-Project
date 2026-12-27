@@ -1,0 +1,27 @@
+@model MahjoubiAlaa_MVC.Entity.Diagnostic
+@{
+    ViewData["Title"] = Model.DiagnosticId == 0 ? "Ajouter un diagnostic" : "Modifier le diagnostic";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form asp-action="Edit" asp-route-id="@Model.DiagnosticId" method="post" class="col-lg-7">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="DiagnosticId" />
+    <div class="mb-3">
+        <label asp-for="Code" class="form-label">Code de classification</label>
+        <input asp-for="Code" class="form-control" maxlength="20" required />
+        <span asp-validation-for="Code" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Libelle" class="form-label">Libellé</label>
+        <input asp-for="Libelle" class="form-control" maxlength="200" required />
+        <span asp-validation-for="Libelle" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Categorie" class="form-label">Catégorie</label>
+        <input asp-for="Categorie" class="form-control" maxlength="100" />
+        <span asp-validation-for="Categorie" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

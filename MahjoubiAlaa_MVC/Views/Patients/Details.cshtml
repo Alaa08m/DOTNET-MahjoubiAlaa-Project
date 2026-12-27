@@ -12,6 +12,13 @@
         }
     </h1>
     <div>
+        @if (User.IsInRole("Psychiatre") || User.IsInRole("Secretaire"))
+        {
+            <a asp-controller="Ordonnances" asp-action="Index" asp-route-patientId="@Model.PatientId"
+               class="btn btn-outline-primary">Ordonnances</a>
+        }
+        <a asp-controller="Factures" asp-action="Index" asp-route-patientId="@Model.PatientId"
+           class="btn btn-outline-primary">Factures</a>
         <a asp-action="Edit" asp-route-id="@Model.PatientId" class="btn btn-primary">Modifier</a>
         <a asp-action="Index" class="btn btn-outline-secondary">Retour à la liste</a>
     </div>
@@ -56,4 +63,12 @@
     </div>
 }
 
-<p class="text-muted">Les rendez-vous, séances, évaluations et ordonnances s'afficheront ici quand ces modules seront créés.</p>
+@if (User.IsInRole("Psychiatre"))
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a asp-controller="Consultations" asp-action="Index" asp-route-patientId="@Model.PatientId"
+           class="btn btn-outline-primary">Mes séances avec ce patient</a>
+        <a asp-controller="Evaluations" asp-action="Historique" asp-route-patientId="@Model.PatientId"
+           class="btn btn-outline-primary">Historique des évaluations</a>
+    </div>
+}

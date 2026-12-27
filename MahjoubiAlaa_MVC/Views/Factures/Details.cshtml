@@ -1,0 +1,102 @@
+@model DetailFacture
+@{
+    var f = Model.Facture;
+    var solde = f.Reste.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+    bool encaisser = f.Reste > 0 && (User.IsInRole("Administrateur") || User.IsInRole("Secretaire"));
+    ViewData["Title"] = $"Facture {AffichageFacture.Numero(f.Id)}";
+}
+<link rel="stylesheet" href="~/css/facturation.css" asp-append-version="true" />
+<div class="d-print-none d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <a asp-action="Index">← Factures émises</a>
+    <button type="button" class="btn btn-outline-primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+</div>
+@if (TempData["Info"] != null)
+{
+    <div class="alert alert-success d-print-none" role="status">@TempData["Info"]</div>
+}
+@if (TempData["Erreur"] != null)
+{
+    <div class="alert alert-danger d-print-none" role="alert">@TempData["Erreur"]</div>
+}
+<div class="row g-4 justify-content-center fiche-facture">
+    <div class="@(encaisser ? "col-xl-8 col-lg-7" : "col-xl-9") facture-colonne">
+        <article class="facture-document">
+            <div class="facture-entete">
+                <div>
+                    <div class="facture-surtitre">Cabinet de psychiatrie</div>
+                    <h1 class="h3 mb-0">Facture @AffichageFacture.Numero(f.Id)</h1>
+                </div>
+                <div class="text-end">
+                    <partial name="_Statut" model="f.Statut" />
+                    <div class="mt-1">Émise le @f.Date.ToString("dd/MM/yyyy")</div>
+                </div>
+            </div>
+            <div class="row gy-2 my-3">
+                <div class="col-sm-6">
+                    <div class="text-muted small">Patient</div>
+                    <strong>@f.Patient</strong>
+                </div>
+                <div class="col-sm-6 text-sm-end">
+                    <div class="text-muted small">Psychiatre</div>
+                    <strong>@f.Praticien</strong>
+                </div>
+            </div>
+            <dl class="facture-calcul">
+                <dt>Séance du @f.DateSeance.ToString("dd/MM/yyyy")</dt><dd>@AffichageFacture.Dh(f.Montant)</dd>
+                <dt>Remise</dt><dd>− @AffichageFacture.Dh(f.Remise)</dd>
+                <dt class="fw-bold">Total de la facture</dt><dd class="fw-bold">@AffichageFacture.Dh(f.Total)</dd>
+                <dt>Montant réglé</dt><dd>@AffichageFacture.Dh(f.Verse)</dd>
+            </dl>
+            <div class="facture-solde">
+                <span>Reste à payer</span><strong>@AffichageFacture.Dh(f.Reste)</strong>
+            </div>
+            <h2 class="h5 mt-4 mb-2">Historique des paiements</h2>
+            @if (Model.Paiements.Count == 0)
+            {
+                <p class="text-muted">@(f.Total == 0 ? "Remise intégrale. Aucun paiement requis." : "Aucun paiement enregistré.")</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr><th>Date et heure</th><th>Mode</th><th class="text-end">Montant</th></tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var paiement in Model.Paiements)
+                        {
+                            <tr>
+                                <td>@paiement.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@paiement.Mode.Libelle()</td>
+                                <td class="text-end text-nowrap">@AffichageFacture.Dh(paiement.Montant)</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <p class="facture-mention mb-0">Document de démonstration · Projet pédagogique</p>
+        </article>
+    </div>
+    @if (encaisser)
+    {
+        <aside class="col-xl-4 col-lg-5 d-print-none">
+            <form asp-action="Encaisser" asp-route-id="@f.Id" method="post" class="card card-body" id="encaissement"
+                  data-solde="@solde">
+                <h2 class="h5">Enregistrer un paiement</h2>
+                <p class="text-muted">Solde disponible · @AffichageFacture.Dh(f.Reste)</p>
+                <partial name="_Paiement" model="Model.Saisie" />
+                <button type="button" class="btn btn-link align-self-start px-0 mb-2" id="solder">Remplir avec le solde</button>
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Solde après paiement</span>
+                    <output for="Montant" id="apercu-solde" class="fw-bold" aria-live="polite"></output>
+                </div>
+                <button type="submit" class="btn btn-primary">Enregistrer le paiement</button>
+                <p class="form-text mb-0">Ce formulaire consigne un règlement déjà reçu. Il ne débite aucune carte.</p>
+            </form>
+        </aside>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/facturation.js" asp-append-version="true"></script>
+}

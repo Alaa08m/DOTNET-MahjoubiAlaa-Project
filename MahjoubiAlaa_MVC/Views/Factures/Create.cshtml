@@ -1,0 +1,54 @@
+@model CreationFacture
+@{
+    ViewData["Title"] = "Nouvelle facture";
+    var s = Model.Seance;
+}
+<div class="mx-auto col-xl-8 col-lg-10">
+    <a asp-action="AFacturer" class="d-inline-block mb-3">← Séances à facturer</a>
+    <h1 class="h3 mb-3">Nouvelle facture</h1>
+    @if (TempData["Erreur"] != null)
+    {
+        <div class="alert alert-warning">@TempData["Erreur"]</div>
+    }
+    <div class="card mb-3">
+        <div class="card-header">Séance du @s.Date.ToString("dd/MM/yyyy à HH:mm")</div>
+        <dl class="card-body row mb-0">
+            <dt class="col-sm-4">Patient</dt><dd class="col-sm-8">@s.Patient</dd>
+            <dt class="col-sm-4">Psychiatre</dt><dd class="col-sm-8">@s.Praticien</dd>
+            <dt class="col-sm-4">Tarif de séance</dt><dd class="col-sm-8 mb-0">@AffichageFacture.Dh(s.Tarif)</dd>
+        </dl>
+    </div>
+    @if (s.Tarif <= 0)
+    {
+        <p class="alert alert-warning">Un administrateur doit renseigner un tarif positif pour ce psychiatre avant de facturer.</p>
+    }
+    else
+    {
+        <form asp-action="Create" asp-route-id="@s.Id" method="post" class="card card-body" id="nouvelle-facture">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input asp-for="TarifAffiche" type="hidden" />
+            <div class="row g-3 align-items-start">
+                <div class="col-sm-6">
+                    <label asp-for="Remise" class="form-label">Remise en DH</label>
+                    <input asp-for="Remise" class="form-control" inputmode="decimal" maxlength="12"
+                           pattern="[0-9]{1,7}([.,][0-9]{1,2})?" required aria-describedby="aide-remise" />
+                    <span asp-validation-for="Remise" class="text-danger"></span>
+                    <div id="aide-remise" class="form-text">Montant fixe de 0 à @AffichageFacture.Dh(s.Tarif).</div>
+                </div>
+                <div class="col-sm-6 text-sm-end">
+                    <div class="text-muted mb-1">Total à payer</div>
+                    <output for="Remise" id="apercu-total" class="fs-3 fw-bold" aria-live="polite"></output>
+                </div>
+            </div>
+            <hr />
+            <p>Vérifiez le tarif et la remise avant l’émission. Les règlements seront enregistrés sur cette même facture.</p>
+            <div>
+                <button class="btn btn-primary">Émettre la facture</button>
+                <a class="btn btn-outline-secondary" asp-action="AFacturer">Annuler</a>
+            </div>
+        </form>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/facturation.js" asp-append-version="true"></script>
+}

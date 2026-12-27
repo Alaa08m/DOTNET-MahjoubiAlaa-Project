@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MahjoubiAlaa_MVC.Controllers;
 
-[Authorize(Roles = "Administrateur")]
+[Authorize(Roles = "Administrateur,Psychiatre")]
 public class SpecialitesController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -24,6 +24,7 @@ public class SpecialitesController : Controller
     }
 
     // Création
+    [Authorize(Roles = "Administrateur")]
     public IActionResult Create()
     {
         return View();
@@ -31,6 +32,7 @@ public class SpecialitesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> Create([Bind("Nom,Description")] Specialite specialite)
     {
         if (!ModelState.IsValid)
@@ -43,6 +45,7 @@ public class SpecialitesController : Controller
     }
 
     // Modification
+    [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null) return NotFound();
@@ -55,6 +58,7 @@ public class SpecialitesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> Edit(int id, [Bind("SpecialiteId,Nom,Description")] Specialite specialite)
     {
         if (id != specialite.SpecialiteId) return NotFound();
@@ -69,6 +73,7 @@ public class SpecialitesController : Controller
     }
 
     // Suppression (avec page de confirmation)
+    [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null) return NotFound();
@@ -81,6 +86,7 @@ public class SpecialitesController : Controller
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         // On refuse de supprimer une spécialité utilisée par des psychiatres

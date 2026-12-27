@@ -1,0 +1,39 @@
+@model MahjoubiAlaa_MVC.ViewModels.MedicamentFormViewModel
+@{
+    ViewData["Title"] = Model.MedicamentId == 0 ? "Ajouter un médicament" : "Modifier le médicament";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form asp-action="Edit" asp-route-id="@Model.MedicamentId" method="post" class="card card-body col-lg-8">
+    <input type="hidden" asp-for="MedicamentId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Nom" class="form-label"></label>
+        <input asp-for="Nom" class="form-control" maxlength="100" required />
+        <span asp-validation-for="Nom" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ClasseTherapeutique" class="form-label"></label>
+        <input asp-for="ClasseTherapeutique" class="form-control" maxlength="100" required />
+        <span asp-validation-for="ClasseTherapeutique" class="text-danger"></span>
+        <p class="form-text">Utilisez le même libellé pour les médicaments d’une même classe afin que l’alerte fonctionne.</p>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Forme" class="form-label">Forme (facultative)</label>
+            <input asp-for="Forme" class="form-control" maxlength="50" />
+            <span asp-validation-for="Forme" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Dosage" class="form-label"></label>
+            <input asp-for="Dosage" class="form-control" maxlength="50" required />
+            <span asp-validation-for="Dosage" class="text-danger"></span>
+        </div>
+    </div>
+    <div>
+        <button class="btn btn-primary">Enregistrer</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+    </div>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

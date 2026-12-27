@@ -1,0 +1,116 @@
+@using MahjoubiAlaa_MVC.ViewModels
+@model UtilisateurFormViewModel
+@{
+    bool creation = Model.Id == null;
+    ViewData["Title"] = creation ? "Ajouter un utilisateur" : "Modifier un utilisateur";
+}
+<div class="col-xl-8 col-lg-10 mx-auto">
+    <a asp-action="Index" class="d-inline-block mb-3">← Utilisateurs et rôles</a>
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+    @if (!creation)
+    {
+        <p class="alert alert-info">
+            @(Model.Moi ? "Vous conservez votre rôle administrateur. Après enregistrement, reconnectez-vous."
+                : "Après enregistrement, cet utilisateur devra se reconnecter. Son mot de passe reste inchangé.")
+        </p>
+    }
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" id="compte" class="card card-body mb-3">
+        <input type="hidden" asp-for="Version" />
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div class="row">
+            <div class="col-md-5 mb-3">
+                <label asp-for="Role" class="form-label"></label>
+                @if (Model.Moi)
+                {
+                    <input type="hidden" name="Role" id="Role" value="Administrateur" />
+                    <div class="form-control bg-light">Administrateur</div>
+                }
+                else
+                {
+                    <select asp-for="Role" class="form-select" required>
+                        <option value="">Choisir un rôle</option>
+                        <option value="Secretaire">Secrétaire</option>
+                        <option value="Psychiatre">Psychiatre</option>
+                        <option value="Administrateur">Administrateur</option>
+                    </select>
+                }
+            </div>
+            <div class="col-md-7 mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" type="email" class="form-control" autocomplete="off" maxlength="256" required />
+            </div>
+        </div>
+        <fieldset id="identite">
+            <div class="mb-3">
+                <label asp-for="NomComplet" class="form-label"></label>
+                <input asp-for="NomComplet" class="form-control" maxlength="150" />
+            </div>
+            @if (Model.FicheId.HasValue)
+            {
+                <div class="alert alert-warning">
+                    <p>Retirer le rôle psychiatre supprime la fiche professionnelle. Cette opération est bloquée si la fiche a des patients ou des rendez-vous.</p>
+                    <div class="form-check">
+                        <input asp-for="RetirerFiche" class="form-check-input" />
+                        <label asp-for="RetirerFiche" class="form-check-label">Je confirme le retrait de la fiche psychiatre inutilisée.</label>
+                    </div>
+                </div>
+            }
+        </fieldset>
+        <fieldset id="fiche-praticien">
+            <legend class="h5">Fiche du psychiatre</legend>
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Prenom" class="form-label"></label>
+                    <input asp-for="Prenom" class="form-control" maxlength="100" />
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Nom" class="form-label"></label>
+                    <input asp-for="Nom" class="form-control" maxlength="100" />
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="SpecialiteId" class="form-label"></label>
+                    <select asp-for="SpecialiteId" asp-items="Model.Specialites" class="form-select">
+                        <option value="">Choisir une spécialité</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Tarif" class="form-label"></label>
+                    <input asp-for="Tarif" class="form-control" inputmode="decimal" placeholder="0,00" />
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Telephone" class="form-label"></label>
+                    <input asp-for="Telephone" class="form-control" maxlength="20" />
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Horaires" class="form-label"></label>
+                    <input asp-for="Horaires" class="form-control" maxlength="300" />
+                </div>
+            </div>
+        </fieldset>
+        @if (creation)
+        {
+            <fieldset>
+                <legend class="h5">Accès au cabinet</legend>
+                <p class="form-text">Au moins huit caractères avec une majuscule, une minuscule, un chiffre et un caractère spécial.</p>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label asp-for="MotDePasse" class="form-label"></label>
+                        <input asp-for="MotDePasse" type="password" autocomplete="new-password" class="form-control" required />
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label asp-for="Confirmation" class="form-label"></label>
+                        <input asp-for="Confirmation" type="password" autocomplete="new-password" class="form-control" required />
+                    </div>
+                </div>
+            </fieldset>
+        }
+        <div>
+            <button type="submit" class="btn btn-primary">@(creation ? "Créer le compte" : "Enregistrer")</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/utilisateurs.js" asp-append-version="true"></script>
+}

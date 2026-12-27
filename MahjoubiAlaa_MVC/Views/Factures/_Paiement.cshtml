@@ -1,0 +1,17 @@
+@model SaisiePaiement
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<input asp-for="NombrePaiements" type="hidden" />
+<span asp-validation-for="NombrePaiements" class="text-danger"></span>
+<div class="mb-3">
+    <label asp-for="Montant" class="form-label">Montant reçu en DH</label>
+    <input asp-for="Montant" class="form-control" maxlength="12" inputmode="decimal" autocomplete="off"
+           placeholder="0,00" pattern="[0-9]{1,7}([.,][0-9]{1,2})?" required />
+    <span asp-validation-for="Montant" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Mode" class="form-label"></label>
+    <select asp-for="Mode" class="form-select" asp-items="Html.GetEnumSelectList<ModePaiement>()" required>
+        <option value="">Choisir un mode</option>
+    </select>
+    <span asp-validation-for="Mode" class="text-danger"></span>
+</div>

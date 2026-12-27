@@ -1,0 +1,47 @@
+.facture-document {
+    background: white;
+    color: #163743;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    border: 1px solid #d8e2e6;
+    border-radius: .65rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.facture-entete, .facture-solde {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.facture-entete { padding-bottom: 1.2rem; border-bottom: 2px solid currentColor; }
+.facture-surtitre { font-size: .8rem; letter-spacing: .07em; text-transform: uppercase; margin-bottom: .3rem; }
+.facture-calcul {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-top: 1px solid #d8e2e6;
+    padding-top: 1rem;
+    gap: .6rem 1rem;
+}
+.facture-calcul dt { font-weight: 400; }
+.facture-calcul dd { text-align: right; margin: 0; }
+.facture-solde {
+    background: #e7f4f2;
+    color: #115752;
+    border-radius: .4rem;
+    padding: .9rem 1rem;
+    font-size: 1.15rem;
+}
+.facture-mention { font-size: .85rem; color: #516976; margin-top: 2rem; }
+@media print {
+    @page { size: A4; margin: 16mm; }
+    body > header, body > footer, .d-print-none { display: none !important; }
+    body, body > .container, .fiche-facture, .facture-colonne, .facture-document {
+        width: 100%; max-width: none; margin: 0; padding: 0; border: 0; color: black;
+    }
+    .fiche-facture { display: block; }
+    .facture-document .badge, .facture-solde { background: none !important; color: black !important; border: 1px solid; }
+    .facture-document .table-responsive { overflow: visible; }
+    .facture-document tr, .facture-solde, .facture-calcul { break-inside: avoid; }
+    .facture-document h2 { break-after: avoid; }
+}

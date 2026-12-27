@@ -11,15 +11,15 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-xl navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MahjoubiAlaa_MVC</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 flex-wrap">
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
@@ -29,19 +29,46 @@
                         @if (User.IsInRole("Administrateur"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Specialites" asp-action="Index">Spécialités</a>
+                                <a class="nav-link text-dark" asp-controller="Utilisateurs" asp-action="Index">Utilisateurs</a>
                             </li>
+                        }
+                        @if (User.IsInRole("Administrateur") || User.IsInRole("Psychiatre"))
+                        {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Psychiatres" asp-action="Index">Psychiatres</a>
+                                <a class="nav-link text-dark" asp-controller="Specialites" asp-action="Index">Spécialités</a>
                             </li>
                         }
                         @if (User.IsInRole("Administrateur") || User.IsInRole("Psychiatre") || User.IsInRole("Secretaire"))
                         {
                             <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Psychiatres" asp-action="Index">Psychiatres</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Patients" asp-action="Index">Patients</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="RendezVous" asp-action="Index">Rendez-vous</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Factures" asp-action="Index">Factures</a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Administrateur") || User.IsInRole("Psychiatre"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Diagnostics" asp-action="Index">Diagnostics</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Echelles" asp-action="Index">Échelles</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Medicaments" asp-action="Index">Médicaments</a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Psychiatre") || User.IsInRole("Secretaire"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Ordonnances" asp-action="Index">Ordonnances</a>
                             </li>
                         }
                         @if (User.IsInRole("Psychiatre"))

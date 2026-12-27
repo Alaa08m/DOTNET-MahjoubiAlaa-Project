@@ -1,0 +1,58 @@
+@model MahjoubiAlaa_MVC.ViewModels.OrdonnanceImpression
+@{
+    ViewData["Title"] = $"Ordonnance n° {Model.Id}";
+}
+<link rel="stylesheet" href="~/css/ordonnance.css" asp-append-version="true" />
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success d-print-none">@TempData["Succes"]</div>
+}
+<div class="d-flex flex-wrap gap-2 mb-3 d-print-none">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+    @if (User.IsInRole("Psychiatre"))
+    {
+        <a class="btn btn-outline-primary" asp-action="Rediger" asp-route-id="@Model.Id"
+           asp-route-consultationId="@Model.ConsultationId">Modifier</a>
+        <a class="btn btn-outline-secondary" asp-controller="Consultations" asp-action="Details"
+           asp-route-id="@Model.ConsultationId">Retour à la séance</a>
+    }
+    <a class="btn btn-outline-secondary" asp-action="Index">Liste des ordonnances</a>
+</div>
+<article class="ordonnance">
+    <div class="ordonnance-entete">
+        <div>
+            <strong>Dr @Model.Praticien</strong>
+            <div>@Model.Specialite</div>
+        </div>
+        <div class="text-end">
+            <div>N° @Model.Id</div>
+            <time datetime="@Model.Date.ToString("yyyy-MM-dd")">@Model.Date.ToString("dd/MM/yyyy")</time>
+        </div>
+    </div>
+    <h1>Ordonnance</h1>
+    <p class="mb-1"><strong>Patient</strong> · @Model.Patient</p>
+    <p>Date de naissance · @Model.Naissance.ToString("dd/MM/yyyy")</p>
+    <ol>
+        @foreach (var l in Model.Lignes)
+        {
+            <li>
+                <strong>@l.Nom @l.Dosage</strong>
+                @if (!string.IsNullOrWhiteSpace(l.Forme)) { <span> · @l.Forme</span> }
+                <div>Posologie · @l.Posologie</div>
+                <div>Durée · @l.Duree</div>
+                @if (!string.IsNullOrWhiteSpace(l.Instructions))
+                {
+                    <div>Instructions · @l.Instructions</div>
+                }
+            </li>
+        }
+    </ol>
+    @if (!string.IsNullOrWhiteSpace(Model.Remarques))
+    {
+        <section class="mb-4">
+            <h2 class="h6 fw-bold">Remarques</h2>
+            <p class="ordonnance-remarques">@Model.Remarques</p>
+        </section>
+    }
+    <p class="ordonnance-mention">Projet pédagogique · Document de démonstration sans valeur de prescription</p>
+</article>

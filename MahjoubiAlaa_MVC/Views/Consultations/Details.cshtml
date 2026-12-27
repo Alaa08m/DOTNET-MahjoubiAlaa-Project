@@ -55,4 +55,6 @@
     <div class="card-body" style="white-space: pre-line">@(string.IsNullOrWhiteSpace(Model.NotesPrivees) ? "Aucune note" : Model.NotesPrivees)</div>
 </div>
 
-<p class="text-muted">Les diagnostics et les évaluations de cette séance s'afficheront ici dans la prochaine étape.</p>
+@await Component.InvokeAsync("DiagnosticsSeance", new { id = Model.ConsultationId })
+@await Component.InvokeAsync("EvaluationsSeance", new { id = Model.ConsultationId })
+@await Component.InvokeAsync("OrdonnancesSeance", new { id = Model.ConsultationId })

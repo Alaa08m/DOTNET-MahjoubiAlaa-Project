@@ -1,6 +1,7 @@
 ﻿using MahjoubiAlaa_MVC.Data;
 using MahjoubiAlaa_MVC.Entity;
 using MahjoubiAlaa_MVC.ViewModels;
+using MahjoubiAlaa_MVC.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -9,16 +10,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MahjoubiAlaa_MVC.Controllers;
 
-[Authorize(Roles = "Administrateur")]
+[Authorize(Roles = "Administrateur,Psychiatre,Secretaire")]
 public class PsychiatresController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public PsychiatresController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+    private readonly UtilisateurService _comptes;
+
+    public PsychiatresController(ApplicationDbContext context, UserManager<ApplicationUser> userManager,
+        UtilisateurService comptes)
     {
         _context = context;
         _userManager = userManager;
+        _comptes = comptes;
     }
 
     // Remplit la liste déroulante des spécialités
@@ -39,6 +44,7 @@ public class PsychiatresController : Controller
     }
 
     // Création
+    [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> Create()
     {
         await ChargerSpecialitesAsync();
@@ -47,6 +53,7 @@ public class PsychiatresController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> Create(PsychiatreCreateViewModel model)
     {
         if (!ModelState.IsValid)
@@ -55,47 +62,37 @@ public class PsychiatresController : Controller
             return View(model);
         }
 
-        // 1. Compte de connexion
-        var user = new ApplicationUser
+        // Le formulaire dédié et le menu Utilisateurs suivent les mêmes règles.
+        var compte = new UtilisateurFormViewModel
         {
-            UserName = model.Email,
-            Email = model.Email,
-            EmailConfirmed = true,
-            NomComplet = $"Dr {model.Prenom} {model.Nom}",
-            Actif = true
+            Role = RolesCabinet.Psy, Email = model.Email,
+            MotDePasse = model.MotDePasse, Confirmation = model.ConfirmerMotDePasse,
+            Nom = model.Nom, Prenom = model.Prenom, Telephone = model.Telephone,
+            SpecialiteId = model.SpecialiteId, Horaires = model.Horaires,
+            Tarif = model.TarifSeance.ToString(System.Globalization.CultureInfo.InvariantCulture)
         };
-
-        var result = await _userManager.CreateAsync(user, model.MotDePasse);
-        if (!result.Succeeded)
+        try
         {
-            foreach (var erreur in result.Errors)
-                ModelState.AddModelError(string.Empty, erreur.Description);
+            var resultat = await _comptes.EnregistrerAsync(_userManager.GetUserId(User) ?? "", compte);
+            if (!resultat.Succeeded)
+                ModelState.AddModelError("", UtilisateurService.Message(resultat));
+        }
+        catch (DbUpdateException)
+        {
+            ModelState.AddModelError("", "Impossible d’enregistrer le compte et la fiche du psychiatre.");
+        }
+        if (!ModelState.IsValid)
+        {
             await ChargerSpecialitesAsync(model.SpecialiteId);
             return View(model);
         }
-
-        await _userManager.AddToRoleAsync(user, "Psychiatre");
-
-        // 2. Fiche du psychiatre, liée au compte
-        var psychiatre = new Psychiatre
-        {
-            Nom = model.Nom,
-            Prenom = model.Prenom,
-            Telephone = model.Telephone,
-            TarifSeance = model.TarifSeance,
-            Horaires = model.Horaires,
-            SpecialiteId = model.SpecialiteId!.Value,
-            UserId = user.Id
-        };
-
-        _context.Psychiatres.Add(psychiatre);
-        await _context.SaveChangesAsync();
 
         TempData["Succes"] = "Psychiatre ajouté avec succès.";
         return RedirectToAction(nameof(Index));
     }
 
     // Modification
+    [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null) return NotFound();
@@ -120,6 +117,7 @@ public class PsychiatresController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> Edit(int id, PsychiatreEditViewModel model)
     {
         if (id != model.PsychiatreId) return NotFound();
@@ -147,7 +145,18 @@ public class PsychiatresController : Controller
             if (user != null)
             {
                 user.NomComplet = $"Dr {model.Prenom} {model.Nom}";
-                await _userManager.UpdateAsync(user);
+                if (user.NomComplet.Length > 150)
+                    ModelState.AddModelError("", "Le nom complet avec le titre dépasse 150 caractères.");
+                else
+                {
+                    var resultat = await _userManager.UpdateAsync(user);
+                    if (!resultat.Succeeded) ModelState.AddModelError("", UtilisateurService.Message(resultat));
+                }
+                if (!ModelState.IsValid)
+                {
+                    await ChargerSpecialitesAsync(model.SpecialiteId);
+                    return View(model);
+                }
             }
         }
 
@@ -157,6 +166,7 @@ public class PsychiatresController : Controller
     }
 
     // Suppression (avec page de confirmation)
+    [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null) return NotFound();
@@ -171,33 +181,42 @@ public class PsychiatresController : Controller
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrateur")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        // On ne supprime pas un psychiatre qui a des patients ou des rendez-vous
-        bool utilise = await _context.Patients.AnyAsync(p => p.PsychiatreId == id)
-                    || await _context.RendezVous.AnyAsync(r => r.PsychiatreId == id);
-        if (utilise)
+        var psychiatre = await _context.Psychiatres.AsNoTracking()
+            .SingleOrDefaultAsync(p => p.PsychiatreId == id);
+        if (psychiatre == null) return NotFound();
+        try
         {
-            TempData["Erreur"] = "Impossible de supprimer : ce psychiatre a des patients ou des rendez-vous.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        var psychiatre = await _context.Psychiatres.FindAsync(id);
-        if (psychiatre != null)
-        {
-            var userId = psychiatre.UserId;
-
-            _context.Psychiatres.Remove(psychiatre);
-            await _context.SaveChangesAsync();
-
-            // On supprime aussi son compte de connexion
-            if (userId != null)
+            if (psychiatre.UserId != null)
             {
-                var user = await _userManager.FindByIdAsync(userId);
-                if (user != null) await _userManager.DeleteAsync(user);
+                var compte = await _userManager.FindByIdAsync(psychiatre.UserId);
+                if (compte == null) return NotFound();
+                var resultat = await _comptes.SupprimerAsync(_userManager.GetUserId(User) ?? "",
+                    compte.Id, compte.ConcurrencyStamp);
+                if (!resultat.Succeeded)
+                {
+                    TempData["Erreur"] = UtilisateurService.Message(resultat);
+                    return RedirectToAction(nameof(Index));
+                }
             }
-
+            else
+            {
+                if (await _context.Patients.AnyAsync(p => p.PsychiatreId == id)
+                    || await _context.RendezVous.AnyAsync(r => r.PsychiatreId == id))
+                {
+                    TempData["Erreur"] = "Cette fiche possède des patients ou des rendez-vous.";
+                    return RedirectToAction(nameof(Index));
+                }
+                _context.Psychiatres.Remove(psychiatre);
+                await _context.SaveChangesAsync();
+            }
             TempData["Succes"] = "Psychiatre supprimé.";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Erreur"] = "Suppression impossible. Des données sont liées à cette fiche.";
         }
         return RedirectToAction(nameof(Index));
     }

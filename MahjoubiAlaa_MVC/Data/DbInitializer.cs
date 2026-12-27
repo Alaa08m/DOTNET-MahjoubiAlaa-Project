@@ -21,13 +21,20 @@ public static class DbInitializer
                 await roleManager.CreateAsync(new IdentityRole(role));
         }
 
-        // 2. Comptes de test (données fictives)
-        var admin = await CreerUtilisateurAsync(userManager, "admin@cabinet.test",
-            "Administrateur du cabinet", "Admin@2026!", "Administrateur");
-        var userPsy = await CreerUtilisateurAsync(userManager, "psychiatre@cabinet.test",
-            "Dr Fictif Psychiatre", "Psy@2026!", "Psychiatre");
-        await CreerUtilisateurAsync(userManager, "secretaire@cabinet.test",
-            "Secrétaire du cabinet", "Secret@2026!", "Secretaire");
+        // Ne pas recréer un compte supprimé ou renommé par un administrateur.
+        ApplicationUser? userPsy = null;
+        if (!await context.Users.AnyAsync())
+        {
+            await using var transaction = await context.Database.BeginTransactionAsync();
+            // 2. Comptes de test (données fictives)
+            await CreerUtilisateurAsync(userManager, "admin@cabinet.test",
+                "Administrateur du cabinet", "Admin@2026!", "Administrateur");
+            userPsy = await CreerUtilisateurAsync(userManager, "psychiatre@cabinet.test",
+                "Dr Fictif Psychiatre", "Psy@2026!", "Psychiatre");
+            await CreerUtilisateurAsync(userManager, "secretaire@cabinet.test",
+                "Secrétaire du cabinet", "Secret@2026!", "Secretaire");
+            await transaction.CommitAsync();
+        }
 
         // 3. Spécialités
         if (!context.Specialites.Any())
@@ -41,7 +48,7 @@ public static class DbInitializer
         }
 
         // 4. Psychiatre (lié au compte Psychiatre)
-        if (!context.Psychiatres.Any())
+        if (userPsy != null && !context.Psychiatres.Any())
         {
             var specialite = await context.Specialites.FirstAsync();
             context.Psychiatres.Add(new Psychiatre
@@ -58,7 +65,7 @@ public static class DbInitializer
         }
 
         // 5. Patients fictifs
-        if (!context.Patients.Any())
+        if (!context.Patients.Any() && context.Psychiatres.Any())
         {
             var psy = await context.Psychiatres.FirstAsync();
             context.Patients.AddRange(
@@ -145,8 +152,10 @@ public static class DbInitializer
                 NomComplet = nomComplet,
                 Actif = true
             };
-            await userManager.CreateAsync(user, motDePasse);
-            await userManager.AddToRoleAsync(user, role);
+            var creation = await userManager.CreateAsync(user, motDePasse);
+            if (!creation.Succeeded) throw new InvalidOperationException("Création du compte de démonstration impossible.");
+            var attribution = await userManager.AddToRoleAsync(user, role);
+            if (!attribution.Succeeded) throw new InvalidOperationException("Attribution du rôle de démonstration impossible.");
         }
         return user;
     }

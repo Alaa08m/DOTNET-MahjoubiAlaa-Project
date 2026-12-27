@@ -120,6 +120,11 @@ else
                                 <a asp-controller="Consultations" asp-action="Create" asp-route-rendezVousId="@r.RendezVousId"
                                    class="btn btn-sm btn-primary">Séance</a>
                             }
+                            @if (peutGerer && r.Statut == StatutRendezVous.Termine && Model.AvecSeance.Contains(r.RendezVousId))
+                            {
+                                <a asp-controller="Factures" asp-action="DepuisRendezVous" asp-route-id="@r.RendezVousId"
+                                   class="btn btn-sm btn-outline-primary">Facture</a>
+                            }
                             @if (peutGerer && suivants.Any() && !Model.AvecSeance.Contains(r.RendezVousId))
                             {
                                 <a asp-action="Edit" asp-route-id="@r.RendezVousId" class="btn btn-sm btn-outline-primary">Modifier</a>
